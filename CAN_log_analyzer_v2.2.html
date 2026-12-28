@@ -26,6 +26,7 @@ header h1{font:600 22px/1.05 Outfit,Inter,sans-serif;margin:0;letter-spacing:-.2
 #info{display:block;flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#info>span{margin-right:14px}
 @media(max-width:640px){header{flex-wrap:wrap}#info{order:3;flex-basis:100%}}
 #info b{font-family:var(--mono);font-weight:600}
+#bClose{min-height:0;padding:0 6px;margin-left:4px;border:1px solid transparent;background:none;border-radius:4px;font-size:13px;line-height:16px;color:#10223a;vertical-align:baseline}#bClose:hover{background:rgba(255,255,255,.55);border-color:#10223a}
 header .acts{display:flex;gap:8px;flex-wrap:wrap}
 header button{background:#fff;color:#10223a;border-color:#fff}
 #bLang{display:flex;align-items:center;gap:5px;padding:4px 8px}#bLang .flg{display:block;width:27px;height:18px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px #0003;opacity:.35;filter:grayscale(.7);transition:opacity .15s}#bLang .flg svg{display:block;width:100%;height:100%}#bLang .flg.on{opacity:1;filter:none;box-shadow:0 0 0 2px #10223a}#bLang:hover .flg:not(.on){opacity:.7}
@@ -1079,6 +1080,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={siBytes,canBits,M
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let GKEEP=null; // 閉じたログのグラフの信号（次に開いたログで表示）
 let S=null,DBS=[],EFF=new Map(),FILE='',view=new Uint32Array(0),selRow=-1,STATS=[],DIAG=[],dview=[],diagDirty=true;
 let DL=null,sampleDbc=false;const dropSample=()=>{if(sampleDbc){DBS=[];EFF.clear();sampleDbc=false;const n=document.getElementById('nDb');if(n)n.textContent=0;}}; try{if(window.claude&&claude.use)claude.use('downloads').then(d=>DL=d).catch(()=>{});}catch(e){}
 const toast=m=>{const t=$('#toast'),w=document.getElementById('wsb');t.textContent=m;t.style.bottom=w&&!w.hidden?(w.offsetHeight+30)+'px':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)};
@@ -1399,7 +1401,7 @@ function renderGList(){$('#nGraph').textContent=G.ser.length||'';
   const el=$('#gList'),nh=G.ser.filter(s=>s.hid).length,vb=$('#gVis');
   vb.hidden=!G.ser.length;vb.textContent=nh?$t(`すべて表示（${nh} 件非表示）`,`Show all (${nh} hidden)`):$t('すべて隠す','Hide all');
   el.classList.toggle('hint',!G.ser.length);
-  el.innerHTML=G.ser.length?G.ser.map((s,j)=>`<div class="ser${s.hid?' off':''}" data-j="${j}"><b class="hd" tabindex="0" role="button" title="${$t('ドラッグで並べ替え（↑↓キーでも移動）','Drag to reorder (or use the ↑↓ keys)')}" aria-label="${$t('並べ替え','Reorder')}: ${esc(s.label)}">⋮⋮</b><input type="checkbox" data-v="${j}"${s.hid?'':' checked'} title="${$t('表示する','Show')}" aria-label="${$t('表示する','Show')}: ${esc(s.label)}"><i style="background:${s.col}"></i><span class="lb" title="${esc(s.label)}">${esc(s.label)}</span><button class="md" data-m="${j}" title="${s.dig?$t('帯で表示中。クリックで線に切り替え','Drawn as a band. Click to draw a line'):$t('線で表示中。クリックで帯に切り替え','Drawn as a line. Click to draw a band')}">${s.dig?$t('帯','Band'):$t('線','Line')}</button><button data-x="${j}" title="${$t('削除','Remove')}" aria-label="${$t('削除','Remove')}: ${esc(s.label)}">×</button></div>`).join(''):$t('なし','None');}
+  el.innerHTML=G.ser.length?G.ser.map((s,j)=>`<div class="ser${s.hid?' off':''}" data-j="${j}"><b class="hd" tabindex="0" role="button" title="${$t('ドラッグで並べ替え（↑↓キーでも移動）','Drag to reorder (or use the ↑↓ keys)')}" aria-label="${$t('並べ替え','Reorder')}: ${esc(s.label)}">⋮⋮</b><input type="checkbox" data-v="${j}"${s.hid?'':' checked'} title="${$t('表示する','Show')}" aria-label="${$t('表示する','Show')}: ${esc(s.label)}"><i style="background:${s.col}"></i><span class="lb" title="${esc(s.label)}">${esc(s.label)}</span><button class="md" data-m="${j}" title="${s.dig?$t('帯で表示中。クリックで線に切り替え','Drawn as a band. Click to draw a line'):$t('線で表示中。クリックで帯に切り替え','Drawn as a line. Click to draw a band')}">${s.dig?$t('帯','Band'):$t('線','Line')}</button><button data-x="${j}" title="${$t('削除','Remove')}" aria-label="${$t('削除','Remove')}: ${esc(s.label)}">×</button></div>`).join(''):!S&&GKEEP?$t(`なし（次に開いたログで、閉じる前の信号 ${GKEEP.length} 件を表示します）`,`None (the ${GKEEP.length} signals from the closed log will be shown with the next log)`):$t('なし','None');}
 { /* 一覧の操作: 表示切替・線/帯・削除・並べ替え（ドラッグ、または ↑↓ キー） */
   const el=$('#gList'),redraw=()=>{renderGList();drawG();};
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1811,11 +1813,11 @@ $('#xRep').onclick=ethReport;
 function showTab(t){if(t==='graph'&&S&&!G.ser.length&&gNarrow())$('#t-graph .gsplit').classList.add('sideon');document.querySelectorAll('nav [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('#gSide').hidden=t!=='graph';document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(t==='graph')drawG();if(t==='diag'&&diagDirty)runDiag();if(t==='trace')TV.setN(view.length,true);if(t==='ext')EV.setN(eview.length,true);if(t==='diag')DV.setN(dview.length,true);if(t==='eth')xvt().setN(XM==='f'?xview.length:XM==='s'?sview.length:dxview.length,true);}
 document.querySelector('nav .tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t);};
-const infoTitle=()=>{const el=$('#info');el.title=[...el.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()).join(' · ');}; // 1 行に入らない分もポイントで見られるように
-function renderInfo(){if(!S){$('#info').innerHTML=`<span>${$t('ログ未読込','No log loaded')}</span>`;return;}
+const infoTitle=()=>{const el=$('#info');el.title=[...el.children].map(c=>[...c.childNodes].filter(n=>n.id!=='bClose').map(n=>n.textContent).join('').replace(/\s+/g,' ').trim()).join(' · ');}; // 1 行に入らない分もポイントで見られるように
+function renderInfo(){if(!S){$('#info').innerHTML=`<span>${$t('ログ未読込','No log loaded')}</span>`;$('#info').title='';return;}
   const dur=S.nAll?S.t1-S.t0:0,E=S.eth;let err=0,fd=0;for(let i=0;i<S.n;i++){if(S.fl[i]&F_ERR)err++;if(S.fl[i]&F_FD)fd++;}
-  $('#info').innerHTML=`<span>${esc(FILE)}</span><span>${$t('形式','Format')} <b>${S.meta.format}</b></span><span>${$t('件数','Frames')} <b>${S.n.toLocaleString()}</b></span><span>${$t('期間','Duration')} <b>${dur.toFixed(3)} s</b></span>${S.chans.size?`<span>Ch <b>${[...S.chans].sort((a,b)=>a-b).join(',')}</b></span>`:''}${fd?`<span>FD <b>${fd.toLocaleString()}</b></span>`:''}${err?`<span>Error <b>${err}</b></span>`:''}${E&&E.n?`<span>Ethernet <b>${E.n.toLocaleString()}</b>${E.chans.size?` <span class="dim">(Ch ${[...E.chans].sort((a,b)=>a-b).join(',')})</span>`:''}</span>`:''}${S.meta.date?`<span>${$t('開始','Start')} <b>${esc(S.meta.date)}</b></span>`:''}<span>DB <b>${DBS.length}</b></span>`;infoTitle();}
-function afterLoad(){const keep=G.ser.map(serSpec);
+  $('#info').innerHTML=`<span>${esc(FILE)}<button id="bClose" title="${$t('このログを閉じる（DB・フィルタ・グラフの信号は残ります）','Close this log (the DBs, filters and graph signals are kept)')}" aria-label="${$t('ログを閉じる','Close the log')}">×</button></span><span>${$t('形式','Format')} <b>${S.meta.format}</b></span><span>${$t('件数','Frames')} <b>${S.n.toLocaleString()}</b></span><span>${$t('期間','Duration')} <b>${dur.toFixed(3)} s</b></span>${S.chans.size?`<span>Ch <b>${[...S.chans].sort((a,b)=>a-b).join(',')}</b></span>`:''}${fd?`<span>FD <b>${fd.toLocaleString()}</b></span>`:''}${err?`<span>Error <b>${err}</b></span>`:''}${E&&E.n?`<span>Ethernet <b>${E.n.toLocaleString()}</b>${E.chans.size?` <span class="dim">(Ch ${[...E.chans].sort((a,b)=>a-b).join(',')})</span>`:''}</span>`:''}${S.meta.date?`<span>${$t('開始','Start')} <b>${esc(S.meta.date)}</b></span>`:''}<span>DB <b>${DBS.length}</b></span>`;infoTitle();}
+function afterLoad(){const keep=G.ser.length?G.ser.map(serSpec):(GKEEP||[]);GKEEP=null;
   S.finish&&!S.prev&&S.finish();
   runEth();renderInfo();
   $('#xCh').innerHTML=`<option value="">${$t('全て','All')}</option>`+(S.eth?[...S.eth.chans].sort((a,b)=>a-b).map(c=>`<option>${c}</option>`).join(''):'');xSel=-1;filtEth();$('#xdet').innerHTML=`<p class="hint">${ethHint()}</p>`;
@@ -1827,6 +1829,23 @@ function afterLoad(){const keep=G.ser.map(serSpec);
   if(WSP&&!WSNEED){const st=WSP;WSP=null;wsBanner();return wsApplyLog(st);} // 復元待ちの作業を当てはめる
   if(keep.length){const k=serAddAll(keep);renderGList();drawG();return k.miss?$t(`グラフの信号 ${k.ok} 件を引き継ぎ（${k.miss} 件はこのログになし）`,`kept ${k.ok} graph signals (${k.miss} not in this log)`):$t(`グラフの信号 ${k.ok} 件を引き継ぎ`,`kept ${k.ok} graph signals`);} // 別のログを開いても同じ信号を表示
   return'';}
+/* 読み込んだログを閉じて、ログなしの状態に戻す。DB・フィルタ・タブはそのまま。
+   グラフの信号は覚えておき、次に開いたログで同じ信号を表示する */
+function closeLog(){if(!S)return;const name=FILE;
+  if(G.ser.length)GKEEP=G.ser.map(serSpec);
+  S=null;FILE='';BITS=null;GIDX=null;view=new Uint32Array(0);eview=new Uint32Array(0);extAll=0;selRow=-1;STATS=[];
+  DIAG=[];dview=[];diagDirty=true;COND.iv=null;COND.dirty=!!COND.src;
+  G.ser=[];G.cur=null;G.cur2=null;G.v0=0;G.v1=1;$('#gWid').textContent='';
+  runEth();xSel=-1;filtEth();$('#xdet').innerHTML=`<p class="hint">${ethHint()}</p>`;
+  const all=`<option value="">${$t('全て','All')}</option>`;$('#fCh').innerHTML=all;$('#eCh').innerHTML=all;$('#xCh').innerHTML=all;
+  renderInfo();for(const id of ['#nTrace','#nExt','#nStats','#nDiag','#nEth'])$(id).textContent='';
+  $('#stats').innerHTML='';$('#busload').innerHTML='';$('#dCount').textContent='';showFCount();showECount();
+  TV.setN(0);EV.setN(0);DV.setN(0);fillGraphSel();renderGList();
+  $('#detail').innerHTML=`<p class="hint">${detHint()}</p>`;$('#edetail').innerHTML=`<p class="hint">${extHint()}</p>`;$('#ddet').innerHTML=diagHint();
+  showTab(document.querySelector('.tab.on').id.slice(2));
+  const k=GKEEP?GKEEP.length:0;
+  toast($t(`${name} を閉じました`,`Closed ${name}`)+(k?$t(`（グラフの信号 ${k} 件は次に開いたログで表示します）`,` (the ${k} graph signals will be shown with the next log)`):''));}
+$('#info').onclick=e=>{if(e.target.closest('#bClose'))closeLog();};
 /* 読み込みの進み具合と中止。中止すると前のログのまま */
 let LD=null;
 const fmtMB=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':(b/1e6).toFixed(b>=1e8?0:1)+' MB';
@@ -1850,7 +1869,7 @@ async function loadLog(f){
     const ne=S.eth?S.eth.n:0;toast((!S.n&&ne?$t(`Ethernet ${ne.toLocaleString()} 件を ${sec} 秒で読込`,`Loaded ${ne.toLocaleString()} Ethernet frames in ${sec} s`):$t(`${n} 件を ${sec} 秒で読込`,`Loaded ${n} frames in ${sec} s`)+(ne?$t(`（Ethernet ${ne.toLocaleString()} 件）`,` (Ethernet ${ne.toLocaleString()})`):''))+(S.meta.skipped?$t(` / 未対応オブジェクト ${S.meta.skipped} 件をスキップ（LIN/FlexRay等）`,` / skipped ${S.meta.skipped} unsupported objects (LIN/FlexRay etc.)`):'')+(S.meta.ethBad?$t(` / 読めない Ethernet 行 ${S.meta.ethBad} 件`,` / ${S.meta.ethBad} unreadable Ethernet lines`):'')+(S.meta.ethTxrq?$t(` / Ethernet の送信要求 ${S.meta.ethTxrq} 件は除外`,` / excluded ${S.meta.ethTxrq} Ethernet transmit requests`):'')+(S.meta.txrq?$t(` / 送信要求(TxRq) ${S.meta.txrq} 件は除外`,` / excluded ${S.meta.txrq} transmit requests (TxRq)`):'')+(wn?' / '+wn:''));}
   catch(e){if(e.name==='AbortError'){if(LD===L)toast(S?$t(`${f.name} の読み込みを中止しました（前のログのまま）`,`Loading ${f.name} was cancelled (the previous log is kept)`):$t(`${f.name} の読み込みを中止しました`,`Loading ${f.name} was cancelled`));}
     else{console.error(e);toast($t('読込エラー: ','Load error: ')+e.message);}}
-  finally{L.done=true;if(LD===L){LD=null;prog(null);if(!LDB)$('#ldp').hidden=true;}}
+  finally{L.done=true;if(LD===L){LD=null;prog(null);if(!LDB){$('#ldp').hidden=true;$('#ldInfo').textContent='';}}}
 }
 $('#ldCancel').onclick=ldCancel;
 const chKey=n=>'canla-ch:'+n;
@@ -2046,7 +2065,7 @@ function wsState(){const tab=document.querySelector('.tab.on').id.slice(2),dbs=D
   if(WSP&&(!S||WSNEED))return{...WSP,at:new Date().toISOString(),tab,f:wsFields(),dbs}; // 復元したがログはまだ: グラフ等は復元待ちのものを保つ
   return{app:'CAN log analyzer',v:1,at:new Date().toISOString(),log:S?FILE:null,tab,f:wsFields(),xm:XM,busw:BUSW,
     brt:[...BRT].filter(([,r])=>r.src==='user').map(([ch,r])=>[ch,r.n,r.d]),
-    g:{ser:G.ser.map(serSpec),v0:G.v0,v1:G.v1,cur:G.cur,cur2:G.cur2},dbs};}
+    g:{ser:!S&&GKEEP?GKEEP:G.ser.map(serSpec),v0:G.v0,v1:G.v1,cur:G.cur,cur2:G.cur2},dbs};}
 const wsUsed=st=>!!(st&&((st.dbs&&st.dbs.length)||(st.g&&st.g.ser&&st.g.ser.length)||st.log||wsNf(st.f)));
 // ログが開いているときに、作業の残り（フィルタ・グラフ・表示範囲・タブ）を当てはめる
 function wsApplyLog(st){wsSetFields(st.f);

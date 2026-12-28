@@ -1,6 +1,6 @@
 db: DB 1 件追加
 log: 26 件を N 秒で読込 / 送信要求(TxRq) 1 件は除外
-info: test.asc形式 ASC件数 26期間 7.940 sCh 1開始 Sat Dec 12 10:00:00.000 am 2026DB 1
+info: test.asc×形式 ASC件数 26期間 7.940 sCh 1開始 Sat Dec 12 10:00:00.000 am 2026DB 1
 stats 123: ["1 123 1 2 Tx 01 02"]
 ValA t= [0.1,0.3] v= [10,11]
 ValB t= [0.2,0.4] v= [50,51]
