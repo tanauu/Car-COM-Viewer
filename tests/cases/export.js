@@ -51,6 +51,16 @@ module.exports = async t => {
   t.log('menu csv same:', r.buf.toString('utf8') === c2);
   await p.click('#bExp'); r = await download(p, () => p.click('#menu [data-x=gpng]'));
   t.log('menu png:', png(r.buf).split(' ')[0]);
+  // ほかのタブを開いているときにメニューから画像：グラフタブを開いて保存する（隠れたタブではグラフの大きさが 0）
+  await p.click('nav button[data-t=trace]');
+  await p.click('#bExp'); r = await download(p, () => p.click('#menu [data-x=gpng]'));
+  t.log('menu png from the trace tab:', png(r.buf).split(' ')[0], '| same size as before:', r.buf.readUInt32BE(16) === w0,
+    '| tab now', await p.$eval('nav button[aria-selected=true]', e => e.dataset.t));
+
+  // ID統計の CSV
+  await p.click('#bExp'); r = await download(p, () => p.click('#menu [data-x=stats]'));
+  t.log('stats csv:', r.buf.toString('utf8').split('\n').slice(0, 3).join(' / '));
+  await p.click('nav button[data-t=graph]');
 
   // 隠した信号は入らない
   await p.uncheck('#gList input[data-v="2"]');

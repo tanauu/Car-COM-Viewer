@@ -1961,6 +1961,7 @@ const gRange=()=>G.cur!=null&&G.cur2!=null&&G.cur!==G.cur2?[Math.min(G.cur,G.cur
 const gName=ext=>{const [a,b]=gRange(),d=tDec(b-a);return`${base()}_graph_${a.toFixed(d)}-${b.toFixed(d)}.${ext}`;};
 // 表示中の全段（スクロールで隠れている段も）と時刻軸、題名、カーソル区間の表を 1 枚の画像にする
 function graphPng(){if(!S||!gVis().length){toast($t('グラフに信号がありません','No signals in the graph'));return;}
+  if(!$('#t-graph').classList.contains('on'))showTab('graph'); // 隠れているタブのグラフは大きさ 0 で描けないので、グラフタブを開いてから
   drawG();const dpr=devicePixelRatio||1,ax=$('#gax'),gc=$('#gc'),W=gc.width/dpr,aH=ax.height/dpr,gH=gc.height/dpr,col=gcols();
   const rows=G.cur!=null&&G.cur2!=null?gStatRows():null,RH=19,tH=34,sH=rows?RH*(rows.length+2)+16:0,H=tH+aH+gH+sH;
   const cv=document.createElement('canvas');cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const c=cv.getContext('2d');c.scale(dpr,dpr);
@@ -1996,7 +1997,7 @@ $('#menu').onclick=async e=>{const x=e.target.dataset.x;if(!x)return;$('#menu').
       if(f&F_ERR)L.push(`${t} ${S.ch[i]}  ErrorFrame`);else if(f&F_FD)L.push(`${t} CANFD ${String(S.ch[i]).padStart(3)} ${dirS(i)}        ${id.padEnd(32)} ${f&F_BRS?1:0} ${f&F_ESI?1:0} ${hex(S.dlc[i],1).toLowerCase()} ${String(S.len[i]).padStart(2)} ${hx(S.bytes(i))}        0    0        0        0        0        0        0        0`);
       else if(f&F_RTR)L.push(`${t} ${S.ch[i]}  ${id.padEnd(15)} ${dirS(i)}   r ${S.dlc[i]}`);else L.push(`${t} ${S.ch[i]}  ${id.padEnd(15)} ${dirS(i)}   d ${S.dlc[i]} ${hx(S.bytes(i))}`);}
     L.push('End TriggerBlock');await save(base()+'_export.asc',L.join('\n')+'\n');}
-  if(x==='stats'){const L=['ch,id,ext,name,count,avg_ms,min_ms,max_ms,last_data'];for(const s of STATS)L.push(`${s.ch},${hex(s.id,s.ext?8:3)},${s.ext?1:0},${s.name},${s.n},${isFinite(s.avg)?(s.avg*1000).toFixed(3):''},${isFinite(s.mn)?(s.mn*1000).toFixed(3):''},${(s.mx*1000).toFixed(3)},${hx(S.bytes(s.last))}`);await save(base()+'_stats.csv',L.join('\n'));}
+  if(x==='stats'){const L=['ch,id,ext,name,count,avg_ms,min_ms,max_ms,last_data'];for(const s of STATS)L.push(`${s.ch},${hex(s.id,s.ext?8:3)},${s.ext?1:0},${s.name},${s.n},${isFinite(s.avg)?(s.avg*1000).toFixed(3):''},${isFinite(s.mn)?(s.mn*1000).toFixed(3):''},${s.n>1?(s.mx*1000).toFixed(3):''},${hx(S.bytes(s.last))}`);await save(base()+'_stats.csv',L.join('\n'));}
   if(x==='eth'){if(!EA){toast($t('Ethernet フレームがありません','No Ethernet frames'));return;}const vt=xvt(),n=vt.n,un=s=>String(s).replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&'),q=v=>'"'+un(v).replace(/"/g,'""')+'"';
     const L=[vt.cols.map(c=>q(typeof c.h==='function'?c.h():c.h)).join(',')];for(let r=0;r<n;r++)L.push(vt.get(r).map(q).join(','));await save(base()+'_eth_'+({f:'frames',s:'someip',d:'doip'})[XM]+'.csv',L.join('\n'));}
   if(x==='diag'){if(diagDirty)runDiag();const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const L=['time_s,ch,id,dir,kind,sid,service,detail,len,resp_ms,payload'];for(const d of dview)L.push([d.t.toFixed(6),d.ch,hex(d.id,d.ext?8:3),d.tx?'Tx':'Rx',d.kind,d.sid!=null?hex(d.sid,2):'',q(d.svc),q(d.detail),d.len,d.dt!=null?d.dt.toFixed(2):'',hx(d.pl)].join(','));await save(base()+'_diag.csv',L.join('\n'));}
