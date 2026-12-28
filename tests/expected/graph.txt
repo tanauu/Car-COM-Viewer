@@ -24,20 +24,20 @@ B button: カーソル A 10.666667 s B 11.333333 s Δt 666.7 ms（1/Δt 1.5 Hz�
 clear B: hidden
 --- 4 signals
 start                  | canvas 480 | on: 大 | stored null
-fit                    | canvas 688 | on: 収める | stored 0
+fit                    | canvas 696 | on: 収める | stored 0
 L                      | canvas 480 | on: 大 | stored 120
 M                      | canvas 304 | on: 中 | stored 76
 S                      | canvas 192 | on: 小 | stored 48
-fit                    | canvas 688 | on: 収める | stored 0
+fit                    | canvas 696 | on: 収める | stored 0
 Ctrl+wheel down x3     | canvas 456 | on: - | stored 114
 Ctrl+wheel up x1       | canvas 524 | on: - | stored 131
 --- 20 signals
 start                  | canvas 1626 | on: 大 | stored 120
-fit                    | canvas 688 | on: 収める | stored 0
+fit                    | canvas 699 | on: 収める | stored 0
 L                      | canvas 1626 | on: 大 | stored 120
 M                      | canvas 1142 | on: 中 | stored 76
 S                      | canvas 798 | on: 小 | stored 48
-fit                    | canvas 688 | on: 収める | stored 0
+fit                    | canvas 699 | on: 収める | stored 0
 Ctrl+wheel down x3     | canvas 666 | on: - | stored 36
 Ctrl+wheel up x1       | canvas 721 | on: - | stored 41
 series: 20
