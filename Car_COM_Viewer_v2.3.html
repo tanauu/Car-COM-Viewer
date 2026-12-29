@@ -430,7 +430,8 @@ function ascLine(s,st,S){
     const bit=v=>v==='0'||v==='1';
     let i=5; if(!(bit(tk[5])&&bit(tk[6])))i=6;
     if(tk[i]==='1')fl|=F_BRS; if(tk[i+1]==='1')fl|=F_ESI;
-    const dlc=parseInt(tk[i+2],16),len=parseInt(tk[i+3],10)||0;
+    let dlc=parseInt(tk[i+2],16);if(dlc>15)dlc=parseInt(tk[i+2],10); // DLC は 16 進の 1 桁。10 進（base dec）で 10〜15 を書いたログも読む
+    const len=parseInt(tk[i+3],10)||0;
     const b=st.buf; for(let k=0;k<len;k++)b[k]=parseInt(tk[i+4+k],rx)&255;
     S.push(t,ch,id,fl,dlc,b,0,len);return;
   }
@@ -443,7 +444,7 @@ function ascLine(s,st,S){
   if(tk[3]==='Tx')fl|=F_TX;
   if(tk[4]==='r'){S.push(t,ch,id,fl|F_RTR,tk[5]?parseInt(tk[5],16)||0:0,null,0,0);return;}
   if(tk[4]!=='d')return;
-  const dlc=parseInt(tk[5],16)||0,n=Math.min(dlc,8),b=st.buf; let len=0;
+  const dlc=parseInt(tk[5],16);if(isNaN(dlc))return;const n=Math.min(dlc,8),b=st.buf; let len=0;
   for(let k=0;k<n;k++){const v=parseInt(tk[6+k],rx);if(isNaN(v))break;b[k]=v&255;len++;}
   S.push(t,ch,id,fl,dlc,b,0,len);
   const q=s.indexOf('BitCount =');if(q>0){const L=/Length = (\d+)/.exec(s);if(L)S.brNote(ch,parseInt(s.slice(q+10),10),+L[1]);}
@@ -1882,7 +1883,11 @@ async function loadLog(f){
   try{prog(0.02);ldShow(L,0,null);const t0=performance.now();
     const isB=/\.blf$/i.test(f.name)||String.fromCharCode(...new Uint8Array(await f.slice(0,4).arrayBuffer()))==='LOGG';
     const S2=isB?await parseBLF(f,onProg):await parseASC(f,onProg);onProg(1,S2);
-    L.done=true;ldShow(L,null);await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0))); // 「集計しています」を描いてから
+    L.done=true;ldShow(L,null);
+    if(!S2.n&&!(S2.eth&&S2.eth.n)){ // フレームが 1 件もない（空・ログでないファイル）：開かずに前のログのまま
+      const sk=S2.meta.skipped?$t(`（未対応オブジェクト ${S2.meta.skipped} 件：LIN/FlexRay 等）`,` (${S2.meta.skipped} unsupported objects: LIN/FlexRay etc.)`):'';
+      toast($t(`${f.name} に CAN・Ethernet のフレームがありません${sk}。ASC/BLF のログか確かめてください`,`${f.name} has no CAN or Ethernet frames${sk}. Check that it is an ASC/BLF log`)+(S?$t('（前のログのまま）',' (the previous log is kept)'):''));return;}
+    await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0))); // 「集計しています」を描いてから
     dropSample();S=S2;FILE=f.name;const wn=afterLoad();
     const sec=((performance.now()-t0)/1000).toFixed(1),n=S.n.toLocaleString();
     const ne=S.eth?S.eth.n:0;toast((!S.n&&ne?$t(`Ethernet ${ne.toLocaleString()} 件を ${sec} 秒で読込`,`Loaded ${ne.toLocaleString()} Ethernet frames in ${sec} s`):$t(`${n} 件を ${sec} 秒で読込`,`Loaded ${n} frames in ${sec} s`)+(ne?$t(`（Ethernet ${ne.toLocaleString()} 件）`,` (Ethernet ${ne.toLocaleString()})`):''))+(S.meta.skipped?$t(` / 未対応オブジェクト ${S.meta.skipped} 件をスキップ（LIN/FlexRay等）`,` / skipped ${S.meta.skipped} unsupported objects (LIN/FlexRay etc.)`):'')+(S.meta.ethBad?$t(` / 読めない Ethernet 行 ${S.meta.ethBad} 件`,` / ${S.meta.ethBad} unreadable Ethernet lines`):'')+(S.meta.ethTxrq?$t(` / Ethernet の送信要求 ${S.meta.ethTxrq} 件は除外`,` / excluded ${S.meta.ethTxrq} Ethernet transmit requests`):'')+(S.meta.txrq?$t(` / 送信要求(TxRq) ${S.meta.txrq} 件は除外`,` / excluded ${S.meta.txrq} transmit requests (TxRq)`):'')+(wn?' / '+wn:''));}
@@ -1917,18 +1922,19 @@ async function loadDbc(files,o={}){files=[...files];if(!files.length)return 0;
             else if(v.ph==='idx')ldDb(L,$t('参照を整理中','Indexing references'),null);
             else ldDb(L,$t('定義を取り出し中','Extracting definitions'),v.i/v.n,`${v.i.toLocaleString()} / ${v.n.toLocaleString()}`);});
           chk();if(r.st.dup)notes.push($t(`同一バス内の重複ID ${r.st.dup} 件は先勝ち`,`${r.st.dup} duplicate IDs on the same bus (the first one is used)`));if(r.st.container)notes.push($t(`ヘッダーなしの Container PDU ${r.st.container} 件は未対応`,`${r.st.container} container PDUs without headers are not supported`));if(r.st.noHid)notes.push($t(`ヘッダーIDが無い中身のPDU ${r.st.noHid} 件は読み飛ばし`,`skipped ${r.st.noHid} contained PDUs without a header ID`));
+      if(!r.buses.some(b=>b.map.size)&&!(r.eth&&r.eth.size)){notes.push(f.name+': '+$t('フレームや PDU の定義が見つかりません（AUTOSAR の ARXML ではないかもしれません）','no frame or PDU definitions found (it may not be an AUTOSAR ARXML)'));regs.pop();continue;}
       if(r.buses.length>1)multi=true;
       for(const b of r.buses){const nm=r.buses.length>1?`${f.name} › ${b.name}`:f.name;adds.push(()=>{const sc=savedCh(nm);addDb(nm,b.map,sc!=null?sc:0,null,f.name);});}
       if(r.eth&&r.eth.size){r.eth.est=r.st.eth;adds.push(()=>addDb(r.buses.length?`${f.name} › Ethernet`:f.name,new Map(),0,r.eth,f.name));} // SOME/IP・SoAd PDU の定義（Ch の割り当てはなし）
       if(r.st.eth&&r.st.eth.unk)notes.push($t(`型が分からない SOME/IP のデータ ${r.st.eth.unk} 件`,`${r.st.eth.unk} SOME/IP data types could not be resolved`));}
-        else{ldDb(L,$t('DBC を解析中','Parsing the DBC'),null);await paint();chk();const m=parseDBC(txt),nm=f.name;adds.push(()=>{const sc=savedCh(nm);addDb(nm,m,sc!=null?sc:0,null,nm);});}}
-      catch(e){if(e.name==='AbortError')throw e;console.error(e);notes.push(f.name+': '+e.message);}}
+        else{ldDb(L,$t('DBC を解析中','Parsing the DBC'),null);await paint();chk();const m=parseDBC(txt),nm=f.name;if(!m.size){notes.push(nm+': '+$t('メッセージ（BO_）の定義が見つかりません（DBC ではないかもしれません）','no message (BO_) definitions found (it may not be a DBC)'));regs.pop();continue;}adds.push(()=>{const sc=savedCh(nm);addDb(nm,m,sc!=null?sc:0,null,nm);});}}
+      catch(e){if(e.name==='AbortError')throw e;if(!/XML/.test(e.message))console.error(e);notes.push(f.name+': '+e.message);}}
     L.done=true;if(adds.length){dropSample();for(const a of adds)a();for(const a of regs)a();}if(o.arrange)o.arrange();
     else if(WSNEED&&adds.length){wsArrange(WSNEED.all);WSNEED.miss=wsMissing(WSNEED.all);if(!WSNEED.miss.length)WSNEED=null;}
     if(S){ldDb(L,$t('ログに反映中','Applying to the log'),null,'',false);await paint();}
     dbChanged();if(o.quiet)return adds.length;openDbPanel();
     let wn='';if(!WSNEED&&WSP&&S){wn=wsApplyLog(WSP);WSP=null;}wsBanner(); // DB がそろったら作業の残りを当てはめる
-    toast($t(`DB ${adds.length} 件追加`,`Added ${adds.length} DB(s)`)+(multi?$t(' / ARXMLのバスごとにChを割り当ててください',' / assign a channel to each ARXML bus'):'')+(notes.length?' / '+notes.join(' / '):'')+(wn?' / '+wn:''));return adds.length;}
+    toast((adds.length?$t(`DB ${adds.length} 件追加`,`Added ${adds.length} DB(s)`):$t('DB を追加できませんでした','No DB was added'))+(multi?$t(' / ARXMLのバスごとにChを割り当ててください',' / assign a channel to each ARXML bus'):'')+(notes.length?' / '+notes.join(' / '):'')+(wn?' / '+wn:''));return adds.length;}
   catch(e){if(e.name!=='AbortError')throw e;toast($t('DB の読み込みを中止しました（何も追加していません）','Loading the DB was cancelled (nothing was added)'));return -1;}
   finally{L.done=true;if(LDB===L){LDB=null;if(!LD)$('#ldp').hidden=true;}}}
 function dbChanged(){EFF.clear();$('#nDb').textContent=DBS.length;if(!S)return;

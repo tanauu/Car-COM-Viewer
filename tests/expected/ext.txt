@@ -1,0 +1,34 @@
+count: 36 / 拡張ID 36 件 | 29bit frames in the log: 36 | 11bit: 4
+columns: # | 時刻[s] | Δt[ms] | Ch | ID | Prio | PGN | DA | SA | 名前 | 方向 | 種別 | DLC | データ
+rows drawn: 12
+1 18DAF110x 6 0DA00 F1 10 name DiagResp ok
+1 18DA10F1x 6 0DA00 10 F1  ok
+2 18DB33F1x 6 0DB00 33 F1  ok
+1 18FEF100x 6 0FEF1 — 00 name EEC2 ok
+2 0CF00400x 3 0F004 — 00  ok
+1 1CEFFF21x 7 0EF00 FF 21  ok
+1 18F00131x 6 0F001 — 31  ok
+2 19FEF200x 6 1FEF2 — 00  ok
+1 1AE8FFF9x 6 2E800 FF F9  ok
+1 00EA00FEx 0 0EA00 00 FE  ok
+2 1FFFFFFFx 7 3FFFF — FF  ok
+1 18EAFFFEx 6 0EA00 FF FE  ok
+PGN FEF1           3 ok
+PGN DA00           6 ok
+PGN EA00, F001     9 ok
+PGN 1FEF2 (DP)     3 ok
+SA F1              6 ok
+SA 00,FE           15 ok
+DA F1              3 ok
+DA FF              9 ok
+PGN DA00 + SA 10   3 ok
+Ch 2               12 ok
+ID 18DA*           6 ok
+ID !18DA* !18DB*   27 ok
+ID name:EEC2       3 ok
+ID EEC2 (= hex ID) 0 ok
+ID Diag (name)     3 ok
+detail row 2: 18DA10F1x | Prio 6 · PGN 0DA00 (55808) · DA 10 · SA F1 | t=0.002000 s · Ch1 · Rx · CAN · DLC 8 (8 B) | ASCII: ........
+detail row 9: 1AE8FFF9x | Prio 6 · PGN 2E800 (190464) · DA FF · SA F9 | t=0.009000 s · Ch1 · Rx · CAN · DLC 8 (8 B) | ASCII: ........
+en columns: # | Time [s] | Δt[ms] | Ch | ID | Prio | PGN | DA | SA | Name | Dir | Type | DLC | Data | 36 / 36 extended-ID frames
+page errors: none
