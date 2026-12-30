@@ -43,5 +43,5 @@ first wait 0.15 s: 警告 | 応答なし | 0.000000 | 1 | 7E0 | DiagnosticSessio
 criteria: 警告 応答なし Ch1 7E0 DiagnosticSessionControl（10 03）に応答なし 診断の要求に、その ECU（7E0 なら 7E8 など、要求と組になる ID）から「応答待ち」の時間（初期値 5 秒）の間に応答がなか
 after reload, waits: 0.15 5
 invalid 78 wait (-1) → kept: 5
-en: Severity AllErrors and warningsErrors only | Kind All | Response wait s | After 78 s
+en: Severity AllErrors and warningsErrors only | Kind All | Response wait s | After 78 s | SOME/IP wait s
 page errors: none

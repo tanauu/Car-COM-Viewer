@@ -151,6 +151,7 @@ table.an tr{cursor:pointer}table.an th{cursor:default}table.an td.d{word-break:n
     <label>種類 <select id="aKind"><option value="">全て</option></select></label>
     <label title="診断の要求から最初の応答までの待ち（秒）。この間に応答がなければ「応答なし」">応答待ち <input id="aT1" class="mono" type="number" min="0.01" step="0.1" style="width:5em"> s</label>
     <label title="NRC 0x78（応答待ち）から次の応答までの待ち（秒）。この間に来なければ「最終応答なし」">78 のあと <input id="aT2" class="mono" type="number" min="0.01" step="0.1" style="width:5em"> s</label>
+    <label title="SOME/IP の Request から Response・Error までの待ち（秒）。この間に来なければ「SOME/IP 応答なし」">SOME/IP 応答待ち <input id="aT3" class="mono" type="number" min="0.001" step="0.1" style="width:5em"> s</label>
     <button id="aRun" title="DB やビットレート、診断 ID を変えたあとに調べ直します">再検出</button>
     <span class="sp"></span><span class="hint" id="aCount"></span>
   </div>
@@ -671,7 +672,7 @@ const EP_ETH=0,EP_ARP=1,EP_IP4=2,EP_IP6=3,EP_UDP=4,EP_TCP=5,EP_SI=6,EP_SD=7,EP_D
 class GA{constructor(A){this.A=A;this.a=new A(1024);this.n=0;}push(v){if(this.n>=this.a.length){const b=new this.A(this.a.length*2);b.set(this.a);this.a=b;}this.a[this.n++]=v;}get(){return this.a.subarray(0,this.n);}}
 // part（フレームの役割）: 1 = TCP でつなげる途中、2 = SOME/IP-TP の途中のセグメント、3 = IP フラグメント（後で組み立て）、4 = IP フラグメントを組み立てたフレーム、5 = TCP の再送（重複したデータ）
 function ethAnalyze(E,defs){
-  const pc=new Uint8Array(E.n),part=new Uint8Array(E.n),asmAt=new Int32Array(E.n).fill(-1),fr=new GA(Uint32Array),of=new GA(Uint32Array),ln=new GA(Uint32Array),kd=new GA(Uint8Array),dt=new GA(Float64Array),doip=[],tcp=new Map(),pend=new Map(),dpend=new Map(),frags=new Map(),tpm=new Map(),asm=new Map(),via=new Map();
+  const pc=new Uint8Array(E.n),part=new Uint8Array(E.n),asmAt=new Int32Array(E.n).fill(-1),fr=new GA(Uint32Array),of=new GA(Uint32Array),ln=new GA(Uint32Array),kd=new GA(Uint8Array),dt=new GA(Float64Array),doip=[],tcp=new Map(),pend=new Map(),dpend=new Map(),frags=new Map(),tpm=new Map(),asm=new Map(),via=new Map(),tev=[],lost=[]; // tev: TCP の再送・欠け、lost: そろわなかった組み立て（異常検出で使う）
   // メッセージを登録。d がフレームのバイト列の一部ならその位置、そうでなければ（組み立てたもの）コピーを持つ
   const addMsg=(i,d,p,len,k,how)=>{const b=E.bytes(i),o=d.byteOffset+p-b.byteOffset;
     if(d.buffer===b.buffer&&o>=0&&o+len<=b.length)of.push(o);else{asm.set(fr.n,d.slice(p,p+len));of.push(0);}
@@ -681,7 +682,7 @@ function ethAnalyze(E,defs){
   const flow=r=>{const l=r.udp||r.tcp;return ipS(r.ip)+':'+l.sp+'>'+ipD(r.ip)+':'+l.dp;};
   // SOME/IP-TP: オフセット（16 バイト単位）と続きのフラグで分けられたセグメントを組み立てる
   const tp=(i,r,m)=>{if(m.length<20)return;const off=u32be(m,16)&~0xF,more=m[19]&1,key=flow(r)+'|'+u32be(m,0)+'.'+u32be(m,8)+'.'+m[14];
-    let T=tpm.get(key);if(!T||off===0)tpm.set(key,T={hdr:null,parts:[],fr:[],total:-1});
+    let T=tpm.get(key);if(T&&off===0)lost.push({k:'tp',fr:T.fr});if(!T||off===0)tpm.set(key,T={hdr:null,parts:[],fr:[],total:-1});
     if(off===0)T.hdr=m.slice(0,16);T.parts.push([off,m.slice(20)]);T.fr.push(i);if(!more)T.total=off+m.length-20;
     if(T.total<0||!T.hdr)return;T.parts.sort((a,b)=>a[0]-b[0]);let got=0;for(const [o,d] of T.parts){if(o>got)return;got=Math.max(got,o+d.length);}if(got<T.total)return;
     const msg=new Uint8Array(16+T.total);msg.set(T.hdr);msg[14]&=~0x20;msg.set([T.total+8>>>24&255,T.total+8>>>16&255,T.total+8>>>8&255,T.total+8&255],4);
@@ -701,12 +702,12 @@ function ethAnalyze(E,defs){
       doip.push(m);n++;p+=8+len;}
     return{used:p,n};};
   // TCP は流れごとに順番どおりにつなげる（欠けたら捨てて、次のセグメントの先頭から読み直す）
-  const tcpJoin=(r,l,d)=>{const k=flow(r);let s=tcp.get(k);if(!s)tcp.set(k,s={next:null,buf:new Uint8Array(0),fr:[],si:false});
+  const tcpJoin=(i,r,l,d)=>{const k=flow(r);let s=tcp.get(k);if(!s)tcp.set(k,s={next:null,buf:new Uint8Array(0),fr:[],si:false});
     if(l.fl&2){s.next=(l.seq+1)>>>0;s.buf=new Uint8Array(0);s.fr=[];}
-    if(!d.length)return null;let add=d;if(s.next!=null){const diff=(l.seq-s.next)|0;if(diff<0)add=-diff<d.length?d.subarray(-diff):new Uint8Array(0);else if(diff>0){s.buf=new Uint8Array(0);s.fr=[];}}
+    if(!d.length)return null;let add=d;if(s.next!=null){const diff=(l.seq-s.next)|0;if(diff<0){tev.push({k:'retx',i,n:Math.min(-diff,d.length)});add=-diff<d.length?d.subarray(-diff):new Uint8Array(0);}else if(diff>0){tev.push({k:'gap',i,n:diff});s.buf=new Uint8Array(0);s.fr=[];}}
     s.next=(l.seq+d.length)>>>0;if(!add.length)return{dup:true,s};
     let nb=add;if(s.buf.length){nb=new Uint8Array(s.buf.length+add.length);nb.set(s.buf);nb.set(add,s.buf.length);}return{s,nb};};
-  const tcpSi=(i,r,l,d)=>{const j=tcpJoin(r,l,d);if(!j)return EP_TCP;if(j.dup){if(!j.s.si)return EP_TCP;part[i]=5;return EP_SI;}const {s,nb}=j;let p=0,n=0,bad=false,c0=-1;
+  const tcpSi=(i,r,l,d)=>{const j=tcpJoin(i,r,l,d);if(!j)return EP_TCP;if(j.dup){if(!j.s.si)return EP_TCP;part[i]=5;return EP_SI;}const {s,nb}=j;let p=0,n=0,bad=false,c0=-1;
     while(p+8<=nb.length){let k;const pd=defs&&defs.get(u32be(nb,p));if(pd&&pd.kind==='pdu')k=1;else if(nb.length-p<16)break;else if(isSi(nb,p))k=0;else{bad=true;break;}
       const len=8+u32be(nb,p+4);if(len>(1<<24)){bad=true;break;}if(p+len>nb.length)break;
       if(c0<0)c0=k?EP_PDU:(u16be(nb,p)===0xFFFF&&u16be(nb,p+2)===0x8100?EP_SD:EP_SI);
@@ -719,7 +720,7 @@ function ethAnalyze(E,defs){
   const l4=(i,r,b,d,isTcp)=>{const l=r.udp||r.tcp;let c=isTcp?EP_TCP:EP_UDP;
     if(l.sp===13400||l.dp===13400){
       if(!isTcp){if(doipMsgs(i,r,b,d,false).n)c=EP_DOIP;}
-      else{const j=tcpJoin(r,l,d);if(d.length)c=EP_DOIP;if(j&&!j.dup){const res=doipMsgs(i,r,b,j.nb,true);j.s.buf=res.bad?new Uint8Array(0):j.nb.slice(res.used);}}
+      else{const j=tcpJoin(i,r,l,d);if(d.length)c=EP_DOIP;if(j&&!j.dup){const res=doipMsgs(i,r,b,j.nb,true);j.s.buf=res.bad?new Uint8Array(0):j.nb.slice(res.used);}}
       return c;}
     if(isTcp)return tcpSi(i,r,l,d);
     let L=someipSplit(d),k=0;if(!L.length&&defs&&defs.size){L=soadSplit(d,defs);k=1;}
@@ -742,7 +743,9 @@ function ethAnalyze(E,defs){
     if(r.udp||r.tcp)c=l4(i,r,b,b.subarray(r.pay,r.payEnd),!!r.tcp);
     pc[i]=c;}
   const inc={tp:0,tcp:0};for(const T of tpm.values())inc.tp+=T.fr.length;for(let i=0;i<E.n;i++)if(part[i]===1&&asmAt[i]<0)inc.tcp++; // 組み立てられずに残ったもの
-  return{pc,part,asmAt,inc,si:{fr:fr.get(),off:of.get(),len:ln.get(),kind:kd.get(),dt:dt.get(),n:fr.n,asm,via},doip};}
+  for(const F of frags.values())lost.push({k:'ip',fr:F.fr});for(const T of tpm.values())lost.push({k:'tp',fr:T.fr});
+  for(let i=0;i<E.n;i++)if(part[i]===1&&asmAt[i]<0)lost.push({k:'tcp',fr:[i]});
+  return{pc,part,asmAt,inc,ev:{tcp:tev,lost},si:{fr:fr.get(),off:of.get(),len:ln.get(),kind:kd.get(),dt:dt.get(),n:fr.n,asm,via},doip};}
 // SOME/IP・SoAd PDU のメッセージ k のバイト列（組み立てたものはコピー）
 function siBytes(E,A,k){const a=A.si.asm.get(k);if(a)return a;return E.bytes(A.si.fr[k]).subarray(A.si.off[k],A.si.off[k]+A.si.len[k]);}
 
@@ -979,6 +982,73 @@ function diagNoResp(D,end,o={}){const t1=o.t1??5,t2=o.t2??5,E=1e-7,out=[];
     for(const rs of by.values()){const x=judge(rs);if(x)out.push({q,...x});}}
   return out;}
 
+/* ---------- Ethernet の異常（異常検出タブ） ----------
+   o: {t1,t2: DoIP の診断の待ち（初回の応答・NRC 0x78 のあと）, t3: SOME/IP の応答待ち, end: ログの終わり} [s]
+   返す行: {kind,sev,ch,idt,name,t,cnt,ts,fi,text:[ja,en]}。fi は ts と同じ順のフレーム番号（Ethernet タブで表示するため） */
+function sdEntries(b,o,len){const e=[],end=o+8+len;let q=o+20;if(q+4>end)return e;const el=u32be(b,q);q+=4;const ee=Math.min(end,q+el);
+  for(;q+16<=ee;q+=16)e.push({ty:b[q],svc:u16be(b,q+4),ins:u16be(b,q+6),ttl:b[q+9]<<16|b[q+10]<<8|b[q+11],eg:u16be(b,q+14)});return e;}
+const isDoipFunc=a=>a>=0xE000&&a<=0xEFFF; // ISO 13400-2 の機能アドレス
+function ethAnoms(E,EA,defs,o={}){const t1=o.t1??5,t2=o.t2??5,t3=o.t3??1,Ep=1e-7,out=[];if(!E||!E.n||!EA)return out;
+  let end=o.end;if(end==null){end=-Infinity;for(let i=0;i<E.n;i++)if(E.t[i]>end)end=E.t[i];}
+  // 同じ種類のものをまとめる。g: まとめる鍵、b: 行の内容、t・i: 発生の時刻とフレーム
+  const G=new Map(),put=(g,b,t,i)=>{let y=G.get(g);if(!y)G.set(g,y={...b,cnt:0,ts:[],fi:[]});y.cnt++;if(y.ts.length<1000){y.ts.push(t);y.fi.push(i);}return y;};
+  const ipOf=i=>{const r=ethParse(E.bytes(i));return r.ip?{s:ipS(r.ip),d:ipD(r.ip),r}:null;};
+  const sm=h=>`${hex(h.svc,4)}.${hex(h.meth,4)}`,nm=id=>{const d=defs&&defs.get(id);return d?d.name:'';},rcS=rc=>SOMEIP_RC[rc]||'0x'+hex(rc,2);
+  // SOME/IP: エラー応答・応答なし。SOME/IP-SD: StopOffer・TTL 切れ・Subscribe の NACK
+  const pend=new Map(),offer=new Map();
+  const noR=q=>put('sinoresp|'+q.ch+'|'+q.h.id+'|'+q.dst,{kind:'sinoresp',sev:2,ch:q.ch,idt:sm(q.h),name:nm(q.h.id),
+    text:[`${q.dst} から応答なし（${q.src} からの Request。待ち ${t3} 秒）`,`No response from ${q.dst} (request from ${q.src}, wait ${t3} s)`]},q.t,q.i);
+  const ttlX=p=>put('sd|ttl|'+p.ch+'|'+p.key,{kind:'sd',sev:2,ch:p.ch,idt:`${hex(p.svc,4)}.${hex(p.ins,4)}`,name:'',
+    text:[`${p.src} の OfferService が TTL（${p.ttl} 秒）の間に更新されず、サービスが消えた`,`OfferService from ${p.src} was not renewed within its TTL (${p.ttl} s); the service expired`]},p.t,p.i);
+  for(let k=0;k<EA.si.n;k++){if(EA.si.kind[k]!==0)continue;const m=siBytes(E,EA,k);if(m.length<16)continue;const h=someipHdr(m,0);if(h.mt&0x20)continue; // TP の途中は組み立てたもので見る
+    const i=EA.si.fr[k],t=E.t[i],ch=E.ch[i],a=ipOf(i);if(!a)continue;
+    if(h.svc===0xFFFF&&h.meth===0x8100){for(const e of sdEntries(m,0,h.len)){const key=a.s+'|'+e.svc+'.'+e.ins,idt=`${hex(e.svc,4)}.${hex(e.ins,4)}`;
+        if(e.ty===1&&!e.ttl){offer.delete(key);put('sd|stop|'+ch+'|'+key,{kind:'sd',sev:1,ch,idt,name:'',text:[`${a.s} が StopOfferService を送った`,`${a.s} sent StopOfferService`]},t,i);}
+        else if(e.ty===1){const p=offer.get(key);if(p&&p.ttl!==0xFFFFFF&&t>p.t+p.ttl+Ep)ttlX(p);offer.set(key,{t,i,ch,key,svc:e.svc,ins:e.ins,ttl:e.ttl,src:a.s});}
+        else if(e.ty===7&&!e.ttl)put('sd|nack|'+ch+'|'+key+'|'+e.eg,{kind:'sd',sev:2,ch,idt,name:'Eventgroup 0x'+hex(e.eg,4),
+          text:[`${a.s} が SubscribeEventgroupNack を返した（購読を断った）`,`${a.s} sent SubscribeEventgroupNack (the subscription was refused)`]},t,i);}
+      continue;}
+    if(h.mt===0x00){const key=a.d+'>'+a.s+'|'+h.id+'.'+h.cli+'.'+h.ses,p=pend.get(key);if(p&&p.t+t3<=t+Ep)noR(p);pend.set(key,{t,i,ch,h,src:a.s,dst:a.d});}
+    else if(h.mt===0x80||h.mt===0x81){const key=a.s+'>'+a.d+'|'+h.id+'.'+h.cli+'.'+h.ses,q=pend.get(key);if(q){pend.delete(key);if(t>q.t+t3+Ep)noR(q);}
+      if(h.mt===0x81||h.rc){const r=rcS(h.rc);put('sierr|'+ch+'|'+h.id+'|'+h.mt+'|'+h.rc+'|'+a.s,{kind:'sierr',sev:2,ch,idt:sm(h),name:nm(h.id),
+        text:h.mt===0x81?[`Error の応答（${r}）· ${a.s} → ${a.d}`,`Error response (${r}) · ${a.s} → ${a.d}`]:[`Response の返り値が ${r} · ${a.s} → ${a.d}`,`Response with return code ${r} · ${a.s} → ${a.d}`]},t,i);}}}
+  for(const q of pend.values())if(q.t+t3<=end+Ep)noR(q); // 待ちの途中でログが終わったものは数えない
+  for(const p of offer.values())if(p.ttl!==0xFFFFFF&&p.t+p.ttl<end-Ep)ttlX(p);
+  // DoIP: NACK・接続の拒否、診断（否定応答・応答なし・最終応答なし）。要求と応答はテスターの SA と ECU の TA で対応付ける
+  const a4=v=>v!=null?hex(v,4):'—',dq=new Map(),D=[];
+  for(const m of EA.doip){const ch=m.ch,idt=m.sa!=null||m.ta!=null?`${a4(m.sa)}→${a4(m.ta)}`:'';
+    if(m.kind==='Nack'&&!(m.type===0x0006&&m.body[4]===0x11)){const code=m.type===0x0000?m.body[0]:m.body[4];
+      put('doipnack|'+ch+'|'+m.type+'|'+code+'|'+idt,{kind:'doipnack',sev:3,ch,idt,name:m.svc,text:[`${m.svc}: ${m.detail}`.trim(),`${m.svc}: ${m.detail}`.trim()]},m.t,m.i);}
+    const L=dq.get(ch)||(dq.set(ch,[]),dq.get(ch));
+    if(m.type===0x8003){for(let j=L.length-1;j>=0;j--){const q=L[j];if(q.sa!==m.ta||(m.pl.length&&m.pl[0]!==q.sid))continue; // 診断メッセージの NACK は、その要求への答えとする
+        q.rs.push({kind:'Nack',t:m.t,i:m.i,id:m.sa,ext:false,sa:m.sa,ta:m.ta});L.splice(j,1);break;}continue;}
+    if(!m.uds)continue;
+    if(m.kind==='Req'){const q={kind:'Req',t:m.t,i:m.i,ch,sid:m.sid,svc:m.svc,pl:m.pl,sa:m.sa,ta:m.ta,id:m.sa,ext:false,func:isDoipFunc(m.ta),rs:[],done:new Set()};
+      for(let j=L.length-1;j>=0;j--)if(L[j].sa===q.sa&&L[j].ta===q.ta&&L[j].sid===q.sid)L.splice(j,1); // 同じテスターからの再要求で置き換え
+      L.push(q);if(L.length>64)L.shift();D.push(q);}
+    else if(m.kind==='Pos'||m.kind==='Neg'){const r={kind:m.kind,t:m.t,i:m.i,ch,sid:m.sid,nrc:m.nrc,svc:m.svc,sa:m.sa,ta:m.ta,id:m.sa,ext:false};
+      for(let j=L.length-1;j>=0;j--){const q=L[j];if(q.sid!==r.sid||q.sa!==r.ta||(!q.func&&q.ta!==r.sa)||q.done.has(r.sa))continue;
+        q.rs.push(r);if(r.kind==='Pos'||r.nrc!==0x78){if(q.func)q.done.add(r.sa);else L.splice(j,1);}break;}
+      if(r.kind==='Neg'&&r.nrc!==0x78){const s=`${r.svc}: NRC ${hex(r.nrc??0,2)} ${NRC[r.nrc]||''}`.trim();put('nrc|'+ch+'|'+idt+'|'+r.sid+'|'+r.nrc,{kind:'nrc',sev:2,ch,idt,name:'DoIP',text:[s,s]},m.t,m.i);}}}
+  const rqS=q=>hx(q.pl.subarray(0,4))+(q.pl.length>4?' …':'');
+  for(const x of diagNoResp(D,end,{t1,t2})){const q=x.q,s=x.r||q,idt=`${a4(s.sa)}→${a4(s.ta)}`;
+    put(x.kind+'|'+q.ch+'|'+idt+'|'+q.sid,{kind:x.kind,sev:2,ch:q.ch,idt,name:'DoIP',text:x.kind==='noresp'?[`${q.svc}（${rqS(q)}）に応答なし`,`No response to ${q.svc} (${rqS(q)})`]:
+      [`${q.svc}（${rqS(q)}）：NRC 78（応答待ち）のあと最終応答なし`,`${q.svc} (${rqS(q)}): no final response after NRC 78 (response pending)`]},s.t,s.i);}
+  // TCP の再送・データの欠け（通信の流れごと）
+  for(const e of EA.ev.tcp){const a=ipOf(e.i);if(!a)continue;const l=a.r.tcp,ch=E.ch[e.i],f=l?`${a.s}:${l.sp} → ${a.d}:${l.dp}`:`${a.s} → ${a.d}`;
+    const y=put('tcp|'+e.k+'|'+ch+'|'+f,{kind:'tcp',sev:2,ch,idt:'',name:f,k:e.k,bytes:0},E.t[e.i],e.i);y.bytes+=e.n;}
+  // 組み立ての欠け: そのあとも同じ相手との通信が続いたのに、IP フラグメント・SOME/IP-TP・TCP でつなげる途中のデータがそろわなかった
+  if(EA.ev.lost.length){const last=new Map();for(let i=0;i<E.n;i++){const a=ipOf(i);if(a)last.set(a.s+'>'+a.d,E.t[i]);}
+    for(const L of EA.ev.lost){const i0=L.fr[0],i1=L.fr[L.fr.length-1],a=ipOf(i0);if(!a)continue;const pr=a.s+'>'+a.d;if(!(last.get(pr)>E.t[i1]+Ep))continue;
+      const y=put('asm|'+L.k+'|'+E.ch[i0]+'|'+pr,{kind:'asm',sev:2,ch:E.ch[i0],idt:'',name:`${a.s} → ${a.d}`,k:L.k,nf:0},E.t[i0],i0);y.nf+=L.fr.length;}}
+  for(const y of G.values()){const o=y.ts.map((t,j)=>[t,y.fi[j]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);y.ts=o.map(x=>x[0]);y.fi=o.map(x=>x[1]); // 遅れた応答などで順が前後するので時刻の順に
+    if(y.kind==='tcp')y.text=y.k==='retx'?[`再送 ${y.cnt} 回（計 ${y.bytes} バイト）`,`${y.cnt} retransmission${y.cnt>1?'s':''} (${y.bytes} bytes in all)`]:[`データの欠け ${y.cnt} 回（計 ${y.bytes} バイト）`,`${y.cnt} gap${y.cnt>1?'s':''} in the data (${y.bytes} bytes in all)`];
+    if(y.kind==='asm')y.text=y.k==='ip'?[`IP フラグメントがそろわなかった（${y.cnt} 組・フレーム ${y.nf} 個）`,`IP fragments did not all arrive (${y.cnt} datagram${y.cnt>1?'s':''}, ${y.nf} frame${y.nf>1?'s':''})`]:
+      y.k==='tp'?[`SOME/IP-TP のセグメントがそろわなかった（${y.cnt} 組・フレーム ${y.nf} 個）`,`SOME/IP-TP segments did not all arrive (${y.cnt} message${y.cnt>1?'s':''}, ${y.nf} frame${y.nf>1?'s':''})`]:
+      [`TCP でつなげる途中の SOME/IP が完結しなかった（フレーム ${y.nf} 個）`,`SOME/IP data joined over TCP was never completed (${y.nf} frame${y.nf>1?'s':''})`];
+    out.push({kind:y.kind,sev:y.sev,ch:'ETH'+y.ch,eth:true,key:null,idt:y.idt,name:y.name,t:y.ts[0],cnt:y.cnt,ts:y.ts,fi:y.fi,text:y.text});}
+  return out.sort((a,b)=>b.sev-a.sev||a.t-b.t);}
+
 // ---------- ARXML (AUTOSAR 3.x / 4.x CAN) ----------
 /* ARXML は段階ごとに yield する（{ph:'xml'} XML の解析前、{ph:'idx'} 参照の整理前、{ph:'def',i,n} 定義を 1 つ取り出すごと）。
    parseARXML は一気に、parseARXMLAsync は進み具合を知らせながら画面を止めずに読む */
@@ -1117,7 +1187,7 @@ function* arxmlGen(text){
 async function readText(f){const b=new Uint8Array(await f.arrayBuffer());
   try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}catch(e){return new TextDecoder('shift_jis').decode(b);}}
 
-if(typeof module!=='undefined'&&module.exports)module.exports={diagNoResp,siBytes,canBits,MsgStore,idRange,inRange,parseASC,parseBLF,parseDBC,parseARXML,decodeMsg,sigValue,diagDecode,parseIdList,uds,F_EXT,F_TX,F_FD,F_ERR,F_RTR,fmtId,hx,EthStore,ethParse,ethAnalyze,ethSignals,someipHdr,someipSplit,sdSummary,doipDecode,EP,mtName,ipS,ipD,macS};
+if(typeof module!=='undefined'&&module.exports)module.exports={diagNoResp,ethAnoms,sdEntries,siBytes,canBits,MsgStore,idRange,inRange,parseASC,parseBLF,parseDBC,parseARXML,decodeMsg,sigValue,diagDecode,parseIdList,uds,F_EXT,F_TX,F_FD,F_ERR,F_RTR,fmtId,hx,EthStore,ethParse,ethAnalyze,ethSignals,someipHdr,someipSplit,sdSummary,doipDecode,EP,mtName,ipS,ipD,macS};
 
 </script>
 <script>
@@ -2058,7 +2128,7 @@ const detHint=()=>S?$t('行を選択すると、DBCデコード結果とビッ�
   :$t('「ログを開く」で .asc / .blf を選ぶか、画面にドラッグ＆ドロップしてください。DBC/ARXMLは「DB管理」から追加し、チャネルを割り当てられます。','Click "Open log" to pick an .asc / .blf file, or drag and drop it onto the page. Add DBC/ARXML files in "DB manager" and assign them to channels.');
 const extHint=()=>$t('29bit IDのフレームだけを表示します。IDはJ1939形式（優先度・PGN・宛先DA・送信元SA）に分解して表示します。18DAxxyyのような診断IDでは、DAがターゲットアドレス、SAがソースアドレスに当たります。PGN/SA/DAは16進でカンマ区切り指定できます。','Shows only frames with 29-bit IDs. Each ID is split in J1939 form (priority, PGN, destination DA, source SA). For diagnostic IDs such as 18DAxxyy, DA is the target address and SA the source address. PGN/SA/DA take comma-separated hex values.');
 const diagHint=()=>$t('行を選ぶとペイロード全体を表示します。ISO-TPは通常アドレッシング(SF/FF/CF、CAN FDのSF/FF拡張長)に対応。応答時間は同一SIDの直近要求からの経過、NRC78の後は最終応答まで計測。','Select a row to see the whole payload. ISO-TP supports normal addressing (SF/FF/CF, and the CAN FD SF/FF escape lengths). The response time is measured from the latest matching request with the same SID; after NRC 78 it runs until the final response.');
-const I18N={"応答待ち": "Response wait", "78 のあと": "After 78", "診断の要求から最初の応答までの待ち（秒）。この間に応答がなければ「応答なし」": "Wait (seconds) from a diagnostic request to the first response. With no response in this time it is reported as \"No response\"", "NRC 0x78（応答待ち）から次の応答までの待ち（秒）。この間に来なければ「最終応答なし」": "Wait (seconds) from NRC 0x78 (response pending) to the next response. With nothing in this time it is reported as \"No final response\"", "異常検出": "Anomalies", "種類": "Kind", "重要度": "Severity", "エラーと警告": "Errors and warnings", "エラーだけ": "Errors only", "再検出": "Check again", "DB やビットレート、診断 ID を変えたあとに調べ直します": "Checks again after you change the DBs, bit rates or diagnostic IDs", "☰ 信号パネル": "☰ Signal panel", "左の「信号を追加・表示中」のパネルを表示／隠す": "Show or hide the left panel (add signals, signals shown)", "パネルを閉じる": "Close the panel", "作業をファイルに保存…": "Save work to a file…", "作業ファイルを開く": "Open a work file", "フィルタ、グラフの信号・表示範囲、DB の Ch などを 1 つのファイルに保存します。DB の中身を入れるかは保存の前に選べます": "Saves the filters, graph signals, view, DB channels and more in one file. You choose whether to include the DB contents before saving", "ブラウザの保存を消す": "Clear browser-saved work", "自動保存した作業と DB の中身を、このブラウザからすぐに消します（共用の PC で使い終わったとき）": "Deletes the auto-saved work and DB contents from this browser now (when you finish on a shared PC)", "前回の作業": "Previous work", "中止": "Cancel", "読み込みを中止して、前のログに戻します（Esc でも）": "Cancel loading and keep the previous log (or press Esc)", "画像を保存": "Save image", "値を CSV": "Values as CSV", "グラフを画像(PNG)": "Graph as image (PNG)", "グラフの値をCSV": "Graph values as CSV", "表示中のグラフ（全段・時刻軸・カーソル区間の表）を PNG で保存": "Save the graph shown (all lanes, time axis, cursor table) as PNG", "表示中の信号の値を CSV で保存。カーソル A・B があればその区間、なければ表示範囲": "Save the values of the signals shown as CSV: between cursors A and B if both are set, otherwise the visible range", "ログを開く (.asc/.blf)": "Open log (.asc/.blf)", "DB管理": "DB manager", "エクスポート": "Export", "トレース": "Trace", "拡張ID": "Extended ID", "ID統計": "ID statistics", "グラフ": "Graph", "診断 (UDS/OBD)": "Diagnostics (UDS/OBD)", "7E0,7E8 100-1FF !3E0 名前": "7E0,7E8 100-1FF !3E0 name", "16進のID・範囲（100-1FF）、!で除外。7FF以下は11bit、29bitは末尾にx（例 100x）。上位桁だけなら * を付ける（18DA* = 18DA0000〜18DAFFFF、7E* = 7E0〜7EF）。名前は部分一致。16進と紛らわしい名前は name:ACC、IDに限定するときは id:ABC": "Hex IDs or ranges (100-1FF); prefix ! to exclude. Values up to 7FF are 11-bit; add x for 29-bit (e.g. 100x). For the leading digits only, add * (18DA* = 18DA0000–18DAFFFF, 7E* = 7E0–7EF). Names match partially. Write name:ACC for a name that looks like hex, or id:ABC to match the ID only.", "全て": "All", "方向": "Dir", "種別": "Type", "データ": "Data", "例: 62 F1 90 / ?? 7F": "62 F1 90 / ?? 7F", "時刻へ": "Go to time", "秒": "s", "29bitのID・範囲、!で除外。上位桁だけなら * を付ける（18DA* = 18DA0000〜18DAFFFF）。名前は部分一致、16進と紛らわしい名前は name:ACC": "29-bit IDs or ranges; prefix ! to exclude. For the leading digits only, add * (18DA* = 18DA0000–18DAFFFF). Names match partially; write name:ACC for a name that looks like hex.", "行クリックでトレースをそのIDに絞り込み。周期は同一Ch・同一IDの受信間隔。ジッタ = (最大−最小)/平均。": "Click a row to filter the trace to that ID. The period is the interval between frames with the same channel and ID. Jitter = (max − min) / mean.", "信号を追加": "Add signal", "メッセージ": "Message", "信号": "Signal", "開始ビット": "Start bit", "長さ": "Length", "バイト順": "Byte order", "符号": "Sign", "係数": "Factor", "オフセット": "Offset", "名前 / 単位": "Name / unit", "グラフに追加": "Add to graph", "表示中": "Shown", "ドラッグで範囲ズーム、ホイールで拡大縮小、ダブルクリックで全体表示。上部の範囲バーで、時刻の直接入力・移動・幅の切り替えができます。クリックした時刻はトレースの「時刻へ」に反映されます。": "Drag to zoom into a range, use the wheel to zoom, double-click to show everything. The range bar at the top lets you type times, move, and change the width. The time you click is copied to \"Go to time\" in the trace.", "全体表示": "Fit all", "この時刻をトレースで": "Show this time in trace", "カーソル": "Cursors", "B を置く": "Place B", "カーソルを消す": "Clear cursors", "半画面戻る": "Back half a screen", "表示開始時刻 [s]": "Start time [s]", "表示終了時刻 [s]": "End time [s]", "半画面進む": "Forward half a screen", "拡大": "Zoom in", "縮小": "Zoom out", "表示幅": "Visible width", "全体": "Full", "高さ": "Height", "段の高さ": "Lane height", "大": "L", "中": "M", "小": "S", "収める": "Fit", "⋮⋮ をドラッグして並べ替え、チェックを外すと非表示。「線／帯」で描き方を切り替えます（ON/OFF や状態の信号は自動で帯）。段の高さは上部の「大・中・小」か、グラフ上で Ctrl＋ホイールで変えられます。「収める」は表示中の信号を画面の高さに合わせます。": "Drag ⋮⋮ to reorder; untick to hide. \"Line / Band\" switches how a signal is drawn (on/off and state signals become bands automatically). Change the lane height with \"L / M / S\" at the top, or with Ctrl+wheel on the graph. \"Fit\" fits the shown signals to the window height.", "全体バー：枠をドラッグで移動、枠の外をクリックでその位置へ": "Overview: drag the frame to move, click outside it to jump there", "診断ID": "Diag IDs", "7FF以下は11bit、29bitは末尾にx（例 7E0x）。7FFを超える値は29bit。上位桁だけなら * を付ける（例 18DA*）": "Values up to 7FF are 11-bit; add x for 29-bit (e.g. 7E0x). Values above 7FF are 29-bit. For the leading digits only, add * (e.g. 18DA*).", "FlowControl表示": "Show FlowControl", "要求": "Request", "肯定応答": "Positive response", "否定応答": "Negative response", "ISO-TPエラー": "ISO-TP error", "サービス": "Service", "再解析": "Re-analyze", "ここにドロップ (.asc / .blf / .dbc / .arxml)": "Drop here (.asc / .blf / .dbc / .arxml)", "トレース(フィルタ後)をCSV": "Trace (filtered) as CSV", "トレース(フィルタ後)をASC": "Trace (filtered) as ASC", "ID統計をCSV": "ID statistics as CSV", "診断結果をCSV": "Diagnostics as CSV", "DBC / ARXMLを追加": "Add DBC / ARXML", "閉じる": "Close", "DBごとに適用するチャネルを選びます。デコードは「そのChを指定したDB」→「全ChのDB」の順で探し、同じ段では上にあるDBが優先です。ARXMLに複数のCANクラスタがある場合はバスごとに分けて表示します。割り当ては、このブラウザでファイル名ごとに記憶します。": "Choose the channel each DB applies to. Decoding looks first in DBs assigned to that channel, then in DBs for all channels; within each step the upper DB wins. An ARXML with several CAN clusters is listed per bus. Assignments are remembered per file name in this browser."}; // 固定表示の日本語→英語
+const I18N={"応答待ち": "Response wait", "78 のあと": "After 78","SOME/IP 応答待ち": "SOME/IP wait","SOME/IP の Request から Response・Error までの待ち（秒）。この間に来なければ「SOME/IP 応答なし」": "Wait (seconds) from a SOME/IP Request to its Response or Error. With nothing in this time it is reported as \"SOME/IP no response\"", "診断の要求から最初の応答までの待ち（秒）。この間に応答がなければ「応答なし」": "Wait (seconds) from a diagnostic request to the first response. With no response in this time it is reported as \"No response\"", "NRC 0x78（応答待ち）から次の応答までの待ち（秒）。この間に来なければ「最終応答なし」": "Wait (seconds) from NRC 0x78 (response pending) to the next response. With nothing in this time it is reported as \"No final response\"", "異常検出": "Anomalies", "種類": "Kind", "重要度": "Severity", "エラーと警告": "Errors and warnings", "エラーだけ": "Errors only", "再検出": "Check again", "DB やビットレート、診断 ID を変えたあとに調べ直します": "Checks again after you change the DBs, bit rates or diagnostic IDs", "☰ 信号パネル": "☰ Signal panel", "左の「信号を追加・表示中」のパネルを表示／隠す": "Show or hide the left panel (add signals, signals shown)", "パネルを閉じる": "Close the panel", "作業をファイルに保存…": "Save work to a file…", "作業ファイルを開く": "Open a work file", "フィルタ、グラフの信号・表示範囲、DB の Ch などを 1 つのファイルに保存します。DB の中身を入れるかは保存の前に選べます": "Saves the filters, graph signals, view, DB channels and more in one file. You choose whether to include the DB contents before saving", "ブラウザの保存を消す": "Clear browser-saved work", "自動保存した作業と DB の中身を、このブラウザからすぐに消します（共用の PC で使い終わったとき）": "Deletes the auto-saved work and DB contents from this browser now (when you finish on a shared PC)", "前回の作業": "Previous work", "中止": "Cancel", "読み込みを中止して、前のログに戻します（Esc でも）": "Cancel loading and keep the previous log (or press Esc)", "画像を保存": "Save image", "値を CSV": "Values as CSV", "グラフを画像(PNG)": "Graph as image (PNG)", "グラフの値をCSV": "Graph values as CSV", "表示中のグラフ（全段・時刻軸・カーソル区間の表）を PNG で保存": "Save the graph shown (all lanes, time axis, cursor table) as PNG", "表示中の信号の値を CSV で保存。カーソル A・B があればその区間、なければ表示範囲": "Save the values of the signals shown as CSV: between cursors A and B if both are set, otherwise the visible range", "ログを開く (.asc/.blf)": "Open log (.asc/.blf)", "DB管理": "DB manager", "エクスポート": "Export", "トレース": "Trace", "拡張ID": "Extended ID", "ID統計": "ID statistics", "グラフ": "Graph", "診断 (UDS/OBD)": "Diagnostics (UDS/OBD)", "7E0,7E8 100-1FF !3E0 名前": "7E0,7E8 100-1FF !3E0 name", "16進のID・範囲（100-1FF）、!で除外。7FF以下は11bit、29bitは末尾にx（例 100x）。上位桁だけなら * を付ける（18DA* = 18DA0000〜18DAFFFF、7E* = 7E0〜7EF）。名前は部分一致。16進と紛らわしい名前は name:ACC、IDに限定するときは id:ABC": "Hex IDs or ranges (100-1FF); prefix ! to exclude. Values up to 7FF are 11-bit; add x for 29-bit (e.g. 100x). For the leading digits only, add * (18DA* = 18DA0000–18DAFFFF, 7E* = 7E0–7EF). Names match partially. Write name:ACC for a name that looks like hex, or id:ABC to match the ID only.", "全て": "All", "方向": "Dir", "種別": "Type", "データ": "Data", "例: 62 F1 90 / ?? 7F": "62 F1 90 / ?? 7F", "時刻へ": "Go to time", "秒": "s", "29bitのID・範囲、!で除外。上位桁だけなら * を付ける（18DA* = 18DA0000〜18DAFFFF）。名前は部分一致、16進と紛らわしい名前は name:ACC": "29-bit IDs or ranges; prefix ! to exclude. For the leading digits only, add * (18DA* = 18DA0000–18DAFFFF). Names match partially; write name:ACC for a name that looks like hex.", "行クリックでトレースをそのIDに絞り込み。周期は同一Ch・同一IDの受信間隔。ジッタ = (最大−最小)/平均。": "Click a row to filter the trace to that ID. The period is the interval between frames with the same channel and ID. Jitter = (max − min) / mean.", "信号を追加": "Add signal", "メッセージ": "Message", "信号": "Signal", "開始ビット": "Start bit", "長さ": "Length", "バイト順": "Byte order", "符号": "Sign", "係数": "Factor", "オフセット": "Offset", "名前 / 単位": "Name / unit", "グラフに追加": "Add to graph", "表示中": "Shown", "ドラッグで範囲ズーム、ホイールで拡大縮小、ダブルクリックで全体表示。上部の範囲バーで、時刻の直接入力・移動・幅の切り替えができます。クリックした時刻はトレースの「時刻へ」に反映されます。": "Drag to zoom into a range, use the wheel to zoom, double-click to show everything. The range bar at the top lets you type times, move, and change the width. The time you click is copied to \"Go to time\" in the trace.", "全体表示": "Fit all", "この時刻をトレースで": "Show this time in trace", "カーソル": "Cursors", "B を置く": "Place B", "カーソルを消す": "Clear cursors", "半画面戻る": "Back half a screen", "表示開始時刻 [s]": "Start time [s]", "表示終了時刻 [s]": "End time [s]", "半画面進む": "Forward half a screen", "拡大": "Zoom in", "縮小": "Zoom out", "表示幅": "Visible width", "全体": "Full", "高さ": "Height", "段の高さ": "Lane height", "大": "L", "中": "M", "小": "S", "収める": "Fit", "⋮⋮ をドラッグして並べ替え、チェックを外すと非表示。「線／帯」で描き方を切り替えます（ON/OFF や状態の信号は自動で帯）。段の高さは上部の「大・中・小」か、グラフ上で Ctrl＋ホイールで変えられます。「収める」は表示中の信号を画面の高さに合わせます。": "Drag ⋮⋮ to reorder; untick to hide. \"Line / Band\" switches how a signal is drawn (on/off and state signals become bands automatically). Change the lane height with \"L / M / S\" at the top, or with Ctrl+wheel on the graph. \"Fit\" fits the shown signals to the window height.", "全体バー：枠をドラッグで移動、枠の外をクリックでその位置へ": "Overview: drag the frame to move, click outside it to jump there", "診断ID": "Diag IDs", "7FF以下は11bit、29bitは末尾にx（例 7E0x）。7FFを超える値は29bit。上位桁だけなら * を付ける（例 18DA*）": "Values up to 7FF are 11-bit; add x for 29-bit (e.g. 7E0x). Values above 7FF are 29-bit. For the leading digits only, add * (e.g. 18DA*).", "FlowControl表示": "Show FlowControl", "要求": "Request", "肯定応答": "Positive response", "否定応答": "Negative response", "ISO-TPエラー": "ISO-TP error", "サービス": "Service", "再解析": "Re-analyze", "ここにドロップ (.asc / .blf / .dbc / .arxml)": "Drop here (.asc / .blf / .dbc / .arxml)", "トレース(フィルタ後)をCSV": "Trace (filtered) as CSV", "トレース(フィルタ後)をASC": "Trace (filtered) as ASC", "ID統計をCSV": "ID statistics as CSV", "診断結果をCSV": "Diagnostics as CSV", "DBC / ARXMLを追加": "Add DBC / ARXML", "閉じる": "Close", "DBごとに適用するチャネルを選びます。デコードは「そのChを指定したDB」→「全ChのDB」の順で探し、同じ段では上にあるDBが優先です。ARXMLに複数のCANクラスタがある場合はバスごとに分けて表示します。割り当ては、このブラウザでファイル名ごとに記憶します。": "Choose the channel each DB applies to. Decoding looks first in DBs assigned to that channel, then in DBs for all channels; within each step the upper DB wins. An ARXML with several CAN clusters is listed per bus. Assignments are remembered per file name in this browser."}; // 固定表示の日本語→英語
 Object.assign(I18N,{"表示の切り替え":"View","フレーム":"Frames","プロトコル":"Protocol","種類":"Kind","通知 (イベント)":"Notification (event)","応答":"Response","エラー":"Error","制御・ACK":"Control / ACK","Ethernet（その他）":"Ethernet (other)","検索":"Search","IP・ポート・ID・名前":"IP, port, ID, name","部分一致。IPアドレス、ポート番号、SOME/IPのサービスID（例 1234 や 1234.8001）、定義の名前、DoIPのサービス名やアドレス（例 0E80）で絞り込めます。DoIPでは 22 のような2桁はSIDとして扱います。":"Partial match on IP addresses, port numbers, SOME/IP service IDs (e.g. 1234 or 1234.8001), definition names, and DoIP service names or addresses (e.g. 0E80). In the DoIP view a two-digit value such as 22 is taken as a SID.","Ethernet(表示中)をCSV":"Ethernet (current view) as CSV","信号を検索":"Search signals","信号の条件":"Signal condition","条件":"Condition","前の成立区間の始まりへ":"To the start of the previous match","次の成立区間の始まりへ":"To the start of the next match","信号の値の条件。成り立っている間のフレームだけを表示し、グラフにも網掛けで示します。比較は > >= < <= == !=、つなぎは and / or / not と ( )。値は数値（物理値）か、値テーブルの文字（例 Gear == D）。信号名だけなら 0 でない間。同じ名前の信号が複数あるときは メッセージ名.信号名。例: VehSpeed > 100 and Brake == 0":"A condition on signal values. Only frames while it is true are shown, and the graph shades those periods. Compare with > >= < <= == !=, combine with and / or / not and ( ). A value is a number (physical value) or a value-table text (e.g. Gear == D). A signal name alone means while it is not 0. If several messages have a signal with that name, write message.signal. Example: VehSpeed > 100 and Brake == 0","信号名・メッセージ名・ID":"Signal, message or ID","信号名・メッセージ名・ID の一部を入力すると候補が出ます。スペースで区切ると全部を含むものだけ。クリックか Enter でグラフに追加（↑↓で選択）":"Type part of a signal name, message name or ID to list matching signals. Words separated by spaces must all match. Click or press Enter to add it to the graph (↑↓ to choose)","未解読の内訳":"Decode report","読めなかったフレームやメッセージを理由ごとに数え、ARXML・ログ・ツールのどこに原因がありそうかを表示します":"Counts the frames and messages that could not be decoded, by reason, and shows whether the cause is likely in the ARXML, the log or the tool"});
 const ORIG=new WeakMap(); // 英語にした場所の元の日本語（日本語に戻すときは、ここにある場所だけを戻す）
 const DYN=new Set(['gHits','fCondInfo','xF','xS','xD','xdet','xCount','xCh','info','trace','ext','stats','detail','edetail','gList','gstat','gMsg','gSig','diag','ddet','dbList','dbConf','toast','fCount','eCount','dCount','gWid','fCh','eCh','wsb','wsd','anom','adet','aCount','aKind']); // JSが描く場所は対象外
@@ -2201,10 +2271,13 @@ $('#iWs').onchange=e=>{if(e.target.files[0])wsOpenFile(e.target.files[0]);e.targ
 
 /* ---------- 異常の自動検出 ----------
    周期送信の途切れ・停止・途中からの開始・早すぎる送信、長さの変化（DB と違う長さ）、エラーフレーム、
-   DB の範囲外の信号値、バス負荷の高い区間、診断の否定応答・応答なし・ISO-TP の誤りを探して一覧にする */
+   DB の範囲外の信号値、バス負荷の高い区間、診断の否定応答・応答なし・ISO-TP の誤りを探して一覧にする。
+   Ethernet（SOME/IP・SD・DoIP・TCP・組み立て）は中核の ethAnoms で調べる */
 const AK={gap:['途切れ','Gap'],stop:['送信停止','Stopped'],late:['途中から開始','Started late'],fast:['周期より早い送信','Faster than the period'],
   len:['長さの変化','Length changes'],dlc:['DB と違う長さ','Length differs from the DB'],err:['エラーフレーム','Error frames'],range:['範囲外の値','Out of range'],
-  load:['バス負荷が高い','High bus load'],nrc:['否定応答','Negative response'],noresp:['応答なし','No response'],nofinal:['最終応答なし','No final response'],isotp:['ISO-TP の誤り','ISO-TP error']};
+  load:['バス負荷が高い','High bus load'],nrc:['否定応答','Negative response'],noresp:['応答なし','No response'],nofinal:['最終応答なし','No final response'],isotp:['ISO-TP の誤り','ISO-TP error'],
+  sierr:['SOME/IP エラー応答','SOME/IP error response'],sinoresp:['SOME/IP 応答なし','SOME/IP no response'],sd:['SD の異常','SD problem'],doipnack:['DoIP NACK・拒否','DoIP NACK / refusal'],
+  tcp:['TCP の再送・欠け','TCP retransmission / gap'],asm:['組み立ての欠け','Incomplete reassembly']};
 const AKC={gap:['周期送信のメッセージ（間隔の 8 割以上が周期の 0.5〜1.5 倍）で、周期の 3 倍を超えて間が空いた所。周期の 10 倍以上空いたらエラー。周期は最初の 256 回の間隔の中央値。',
     'A periodic message (at least 80% of its intervals are 0.5–1.5 times the period) that was silent for more than 3 periods. Silent for 10 periods or more is an error. The period is the median of the first 256 intervals.'],
   stop:['周期送信のメッセージが、ログの終わりより 10 周期（0.5 秒以上）前から来なくなった。','A periodic message stopped at least 10 periods (and 0.5 s) before the end of the log.'],
@@ -2215,21 +2288,30 @@ const AKC={gap:['周期送信のメッセージ（間隔の 8 割以上が周期
   err:['エラーフレームがあった。','Error frames were logged.'],
   range:['信号の値が DB の最小〜最大の外に出た。値テーブルに名前がある値（例: 0xFF = SNA）は除きます。','A signal value was outside the DB min–max. Values that have a name in the value table (for example 0xFF = SNA) are not counted.'],
   load:['100 ms ごとのバス負荷が 70% を超えた。90% 以上はエラー。ビットレートは ID統計タブで変えられます。','The bus load over 100 ms exceeded 70%. 90% or more is an error. The bit rate can be changed in the ID statistics tab.'],
-  nrc:['診断の否定応答（NRC 0x78 = 応答待ちは除く）。','Negative diagnostic responses (except NRC 0x78, response pending).'],
-  noresp:['診断の要求に、その ECU（7E0 なら 7E8 など、要求と組になる ID）から「応答待ち」の時間（初期値 5 秒）の間に応答がなかった。別の ECU の応答では満たしません。応答を要らないと指定した要求（サブ機能の 0x80）と、待ちの途中でログが終わった要求は除きます。機能アドレス（7DF・18DBxxxx）の要求は、応答するはずの ECU が分からないので調べません。',
-    'No response from the ECU that pairs with the request (for example 7E8 for 7E0) within the "response wait" (5 s by default). A response from another ECU does not count. Requests that ask for no response (sub-function bit 0x80) and requests whose wait runs past the end of the log are not counted. Functional requests (7DF, 18DBxxxx) are not checked, because the ECUs that should answer are not known.'],
+  nrc:['診断の否定応答（NRC 0x78 = 応答待ちは除く）。DoIP の診断も同じです（ID の列は ECU → テスターの論理アドレス）。','Negative diagnostic responses (except NRC 0x78, response pending). DoIP diagnostics too (the ID column shows the ECU → tester logical addresses).'],
+  noresp:['診断の要求に、その ECU（7E0 なら 7E8 など、要求と組になる ID）から「応答待ち」の時間（初期値 5 秒）の間に応答がなかった。別の ECU の応答では満たしません。応答を要らないと指定した要求（サブ機能の 0x80）と、待ちの途中でログが終わった要求は除きます。機能アドレス（7DF・18DBxxxx）の要求は、応答するはずの ECU が分からないので調べません。DoIP の診断も同じ判定です（テスターの SA と ECU の TA で対応付け、DiagnosticMessageNACK も答えとみなす。機能アドレスは 0xE000〜0xEFFF）。',
+    'No response from the ECU that pairs with the request (for example 7E8 for 7E0) within the "response wait" (5 s by default). A response from another ECU does not count. Requests that ask for no response (sub-function bit 0x80) and requests whose wait runs past the end of the log are not counted. Functional requests (7DF, 18DBxxxx) are not checked, because the ECUs that should answer are not known. DoIP diagnostics are checked the same way (paired by the tester SA and the ECU TA; a DiagnosticMessageNACK counts as an answer; functional addresses are 0xE000–0xEFFF).'],
   nofinal:['NRC 0x78（応答待ち）を返した ECU から、「78 のあと」の時間（初期値 5 秒）の間に次の応答が来なかった。78 が続けば、そのたびに待ちを延ばします。機能アドレスの要求と、応答を要らないと指定した要求（0x80。78 を返すと最終応答が必要になる）も、78 を返した ECU ごとに調べます。',
     'An ECU sent NRC 0x78 (response pending) and nothing followed within the "after 78" wait (5 s by default). Each further 78 extends the wait. Functional requests and requests that ask for no response (bit 0x80; sending 78 makes a final response necessary) are also checked for each ECU that sent 78.'],
-  isotp:['ISO-TP の順番の誤りや、最初のフレームのない続きのフレーム。','ISO-TP sequence errors, or consecutive frames without a first frame.']};
+  isotp:['ISO-TP の順番の誤りや、最初のフレームのない続きのフレーム。','ISO-TP sequence errors, or consecutive frames without a first frame.'],
+  sierr:['SOME/IP の Error（0x81）の応答と、返り値が E_OK 以外の Response。','SOME/IP Error (0x81) responses, and Responses whose return code is not E_OK.'],
+  sinoresp:['SOME/IP の Request に、同じ Client・Session の Response か Error が「SOME/IP 応答待ち」の時間（初期値 1 秒）の間に、要求の宛先から来なかった。待ちを過ぎてから来た応答も数えます。RequestNoReturn と、待ちの途中でログが終わった要求は除きます。',
+    'No Response or Error with the same Client and Session came back from the address the Request was sent to within the "SOME/IP response wait" (1 s by default). A response after the wait counts too. RequestNoReturn and requests whose wait runs past the end of the log are not counted.'],
+  sd:['SOME/IP-SD で、OfferService が TTL の間に更新されずサービスが消えた（TTL 0xFFFFFF = 無期限は除く）、SubscribeEventgroupNack（購読を断った）、StopOfferService（情報。止めるのが正常な場合もある）。',
+    'SOME/IP-SD: an OfferService was not renewed within its TTL, so the service expired (TTL 0xFFFFFF = no limit is not counted); SubscribeEventgroupNack (a subscription was refused); StopOfferService (info: stopping can be normal).'],
+  doipnack:['DoIP の NACK と接続の拒否: ヘッダーの NACK（GenericHeaderNACK）、DiagnosticMessageNACK、RoutingActivationResponse の拒否（0x10 = 成功と 0x11 = 確認が必要は除く）。','DoIP NACKs and refusals: GenericHeaderNACK, DiagnosticMessageNACK, and RoutingActivationResponse refusals (except 0x10 = successful and 0x11 = confirmation required).'],
+  tcp:['TCP の通信の流れごとに、もう届いたデータの再送と、データの欠け（シーケンス番号が飛んだ）。','For each TCP flow: retransmissions of data already received, and gaps in the data (the sequence number skipped).'],
+  asm:['IP フラグメント・SOME/IP-TP のセグメント・TCP でつなげる途中の SOME/IP が、最後までそろわなかった。そのあとも同じ相手との通信が続いた場合だけ数えます（ログの終わりで切れただけのものは除く）。','IP fragments, SOME/IP-TP segments or SOME/IP data joined over TCP that never all arrived. Counted only when traffic between the same addresses continued afterwards (not when the log just ended).']};
 const akName=k=>$t(AK[k][0],AK[k][1]);
 const sevName=s=>s===3?$t('エラー','Error'):s===2?$t('警告','Warning'):$t('情報','Info');
 const fmtMs=p=>(p*1000).toFixed(p<0.01?2:1)+' ms';
 const fmtAV=v=>Math.abs(v)>=1e6||(v!==0&&Math.abs(v)<1e-3)?v.toExponential(3):+v.toFixed(4)+'';
 let ANOM=[],anomDirty=true,aSel=-1;
 // 診断の待ち時間 [s]（初回の応答・NRC 0x78 のあとの最終応答）。初期値はどちらも 5 秒（ツールの仮の値）
-const ADW=(()=>{try{const v=JSON.parse(localStorage.getItem('canla-adiag')||'{}');return{t1:v.t1>0?v.t1:5,t2:v.t2>0?v.t2:5};}catch(e){return{t1:5,t2:5};}})();
+// SOME/IP の応答待ち（t3）は別の設定。メソッドは数十 ms で返るものが多いので初期値は 1 秒
+const ADW=(()=>{try{const v=JSON.parse(localStorage.getItem('canla-adiag')||'{}');return{t1:v.t1>0?v.t1:5,t2:v.t2>0?v.t2:5,t3:v.t3>0?v.t3:1};}catch(e){return{t1:5,t2:5,t3:1};}})();
 
-function findAnoms(){const A=[];if(!S||!S.n)return A;const n=S.n;
+function findCanAnoms(){const A=[];if(!S||!S.n)return A;const n=S.n;
   let cs=Infinity,ce=-Infinity;for(let i=0;i<n;i++){const t=S.t[i];if(t<cs)cs=t;if(t>ce)ce=t;} // CAN の始まりと終わり
   const idt=k=>fmtId(rawId(keyRaw(k)),rawExt(keyRaw(k)));
   const P=new Map(),ER=new Map(),RG=new Map();
@@ -2303,10 +2385,13 @@ function findAnoms(){const A=[];if(!S||!S.n)return A;const n=S.n;
   for(const x of NR.values())dg(x,'noresp',[`${x.q.svc}（${rqS(x.q)}）に応答なし`,`No response to ${x.q.svc} (${rqS(x.q)})`]);
   for(const x of NF.values())dg(x,'nofinal',[`${x.q.svc}（${rqS(x.q)}）：NRC 78（応答待ち）のあと最終応答なし`,`${x.q.svc} (${rqS(x.q)}): no final response after NRC 78 (response pending)`]);
   for(const x of IE.values())dg(x,'isotp',x.d.detail==='CF without FF'?['最初のフレームのない続きのフレーム','Consecutive frame without a first frame']:['順番の番号（SN）が飛んだ','Sequence number (SN) skipped']);
-  A.sort((a,b)=>b.sev-a.sev||a.t-b.t);return A;}
+  return A;}
+function findAnoms(){if(!S)return[];const A=findCanAnoms();
+  if(EA)A.push(...ethAnoms(ethE(),EA,EDEFS,{...ADW,end:S.t1}));
+  return A.sort((a,b)=>b.sev-a.sev||a.t-b.t);}
 
-$('#aT1').value=ADW.t1;$('#aT2').value=ADW.t2;
-for(const [id,k] of [['#aT1','t1'],['#aT2','t2']])$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);
+$('#aT1').value=ADW.t1;$('#aT2').value=ADW.t2;$('#aT3').value=ADW.t3;
+for(const [id,k] of [['#aT1','t1'],['#aT2','t2'],['#aT3','t3']])$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);
   if(!(v>0)){e.target.value=ADW[k];return;}ADW[k]=v;try{localStorage.setItem('canla-adiag',JSON.stringify(ADW));}catch(_){}
   anomDirty=true;if($('#t-anom').classList.contains('on'))runAnom();else anomSoon();});
 function runAnom(){if(!S){ANOM=[];anomDirty=true;renderAnom();return;}
@@ -2317,8 +2402,7 @@ function fillAKind(){const el=$('#aKind'),v=el.value,ks=[...new Set(ANOM.map(a=>
   el.innerHTML=`<option value="">${$t('全て','All')}</option>`+Object.keys(AK).filter(k=>ks.includes(k)).map(k=>`<option value="${k}">${akName(k)}</option>`).join('');
   el.value=ks.includes(v)?v:'';}
 const aHint=()=>`<p class="hint">${$t('ログの中の「気になる点」を自動で探して一覧にします。行を選ぶと、発生した時刻の一覧と、トレース・グラフで見るボタンが出ます。','Finds points worth a look in the log automatically. Select a row to see when they happened, with buttons to see them in the trace or the graph.')}</p>
-  <ul class="hint aul">${Object.keys(AK).map(k=>`<li><b>${akName(k)}</b>: ${$t(AKC[k][0],AKC[k][1])}</li>`).join('')}</ul>
-  <p class="hint">${$t('Ethernet はまだ調べません。','Ethernet is not checked yet.')}</p>`;
+  <ul class="hint aul">${Object.keys(AK).map(k=>`<li><b>${akName(k)}</b>: ${$t(AKC[k][0],AKC[k][1])}</li>`).join('')}</ul>`;
 const aVis=()=>{const sv=+($('#aSev').value||0),k=$('#aKind').value;return ANOM.map((a,j)=>[a,j]).filter(([a])=>a.sev>=sv&&(!k||a.kind===k));};
 function renderAnom(){const el=$('#anom'),ne=ANOM.filter(a=>a.sev>=2).length;
   $('#nAnom').textContent=S&&!anomDirty?String(ne):'';
@@ -2334,12 +2418,14 @@ function showAnom(j){aSel=j;const a=ANOM[j];if(!a)return;
   $('#anom').querySelectorAll('tr.on').forEach(r=>r.classList.remove('on'));const tr=$('#anom').querySelector(`tr[data-j="${j}"]`);if(tr)tr.classList.add('on');
   const gr=a.kind==='range'||a.kind==='load',shown=a.ts.slice(0,300);
   $('#adet').innerHTML=`<h3 style="margin:0 0 8px"><span class="sev sev${a.sev}">${sevName(a.sev)}</span> ${akName(a.kind)}</h3>
-    ${a.ch!=null||a.idt?`<p class="mono" style="margin:0 0 6px">${a.ch!=null?'Ch'+a.ch+' ':''}${a.idt} ${esc(a.name)}</p>`:''}
+    ${a.ch!=null||a.idt?`<p class="mono" style="margin:0 0 6px">${a.ch!=null?(a.eth?a.ch:'Ch'+a.ch)+' ':''}${a.idt} ${esc(a.name)}</p>`:''}
     <p style="margin:0 0 8px">${esc($t(a.text[0],a.text[1]))}</p>
     <p class="hint" style="margin:0 0 10px">${$t(AKC[a.kind][0],AKC[a.kind][1])}</p>
-    <div class="g2"><button id="aTrace">${$t('トレースで表示','Show in the trace')}</button>${a.key!=null?`<button id="aOnly">${$t('この ID に絞ってトレースで','This ID only, in the trace')}</button>`:''}${gr?`<button id="aGraph">${$t('グラフで表示','Show in the graph')}</button>`:''}</div>
+    <div class="g2">${a.eth?`<button id="aEth">${$t('Ethernet タブで表示','Show in the Ethernet tab')}</button>`:`<button id="aTrace">${$t('トレースで表示','Show in the trace')}</button>`}${a.key!=null?`<button id="aOnly">${$t('この ID に絞ってトレースで','This ID only, in the trace')}</button>`:''}${gr?`<button id="aGraph">${$t('グラフで表示','Show in the graph')}</button>`:''}</div>
     <h4 style="margin:12px 0 4px">${$t('発生した時刻','When it happened')} <span class="hint">${a.ts.length<a.cnt||shown.length<a.ts.length?$t(`（${a.cnt.toLocaleString()} 件のうち初めの ${shown.length} 件）`,`(first ${shown.length} of ${a.cnt.toLocaleString()})`):''}</span></h4>
-    <div class="aocc">${shown.map(t=>`<button data-t="${t}" title="${$t('トレースのこの時刻へ','Go to this time in the trace')}">${t.toFixed(3)}</button>`).join('')}</div>`;}
+    <div class="aocc">${shown.map((t,j)=>a.eth?`<button data-i="${a.fi[j]}" title="${$t('Ethernet タブのこのフレームへ','Go to this frame in the Ethernet tab')}">${t.toFixed(3)}</button>`:`<button data-t="${t}" title="${$t('トレースのこの時刻へ','Go to this time in the trace')}">${t.toFixed(3)}</button>`).join('')}</div>`;}
+// Ethernet タブのフレーム一覧で i 番のフレームを選ぶ（絞り込みは外す）
+function ethGo(i){$('#xProto').value='';$('#xQ').value='';$('#xCh').value='';showTab('eth');setXM('f');const r=lb(xview,i);if(r<xview.length)XF.select(r);}
 function anomTrace(t,only){const a=ANOM[aSel];
   if(only&&a&&a.key!=null){$('#fId').value=a.idt;$('#fCh').value=String(a.ch);applyFilter();}
   if(!view.length){toast($t('トレースのフィルタで、表示する行がありません','The trace filter shows no rows'));showTab('trace');return;}
@@ -2350,7 +2436,7 @@ function anomGraph(a){const w=Math.max(0.5,(S.t1-S.t0)*0.02);
   showTab('graph');setView(Math.max(S.t0,a.t-w),Math.min(S.t1,a.t+w),false);G.cur=a.t;G.cur2=null;drawG();}
 $('#anom').onclick=e=>{const tr=e.target.closest('tr[data-j]');if(tr)showAnom(+tr.dataset.j);};
 $('#adet').onclick=e=>{const a=ANOM[aSel];if(!a)return;const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.t!=null)anomTrace(+b.dataset.t);else if(b.id==='aTrace')anomTrace(a.t);else if(b.id==='aOnly')anomTrace(a.t,true);else if(b.id==='aGraph')anomGraph(a);};
+  if(b.dataset.i!=null)ethGo(+b.dataset.i);else if(b.id==='aEth')ethGo(a.fi[0]);else if(b.dataset.t!=null)anomTrace(+b.dataset.t);else if(b.id==='aTrace')anomTrace(a.t);else if(b.id==='aOnly')anomTrace(a.t,true);else if(b.id==='aGraph')anomGraph(a);};
 $('#aSev').onchange=$('#aKind').onchange=()=>renderAnom();
 $('#aRun').onclick=()=>{if(!S){toast($t('ログがありません','No log loaded'));return;}runAnom();toast($t(`${ANOM.length} 件見つかりました`,`Found ${ANOM.length}`));};
 

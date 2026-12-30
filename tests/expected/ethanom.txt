@@ -1,0 +1,81 @@
+eth_anomaly.asc regenerated: same
+eth_anomaly.blf regenerated: same
+--- eth_anomaly.asc (19)
+3 doipnack 3.011000 ETH1 1001→0E81    RoutingActivationResponse  RoutingActivationResponse: 02 denied: SA differs | RoutingActivationResponse: 02 denied: SA differs | 1 @#33
+3 doipnack 3.601000 ETH1 1001→0E80    DiagnosticMessageNACK      DiagnosticMessageNACK: NACK 06 target unreachable | DiagnosticMessageNACK: NACK 06 target unreachable | 1 @#51
+3 doipnack 3.901000 ETH1 -            GenericHeaderNACK          GenericHeaderNACK: 01 unknown payload type | GenericHeaderNACK: 01 unknown payload type | 1 @#58
+2 sd       0.610000 ETH1 1234.0001    Eventgroup 0x0002          192.168.0.10 が SubscribeEventgroupNack を返した（購読を断った） | 192.168.0.10 sent SubscribeEventgroupNack (the subscription was refused) | 1 @#9
+2 sierr    1.003000 ETH1 1234.0001    -                          Error の応答（E_NOT_READY）· 192.168.0.10 → 192.168.0.20 | Error response (E_NOT_READY) · 192.168.0.10 → 192.168.0.20 | 1 @#11
+2 sierr    1.104000 ETH1 1234.0003    -                          Response の返り値が E_NOT_OK · 192.168.0.10 → 192.168.0.20 | Response with return code E_NOT_OK · 192.168.0.10 → 192.168.0.20 | 1 @#16
+2 sinoresp 2.000000 ETH1 1234.0002    -                          192.168.0.10 から応答なし（192.168.0.20 からの Request。待ち 1 秒） | No response from 192.168.0.10 (request from 192.168.0.20, wait 1 s) | 2 @#20,#27
+2 sinoresp 2.100000 ETH1 1234.0004    -                          192.168.0.10 から応答なし（192.168.0.20 からの Request。待ち 1 秒） | No response from 192.168.0.10 (request from 192.168.0.20, wait 1 s) | 1 @#23
+2 noresp   3.200000 ETH1 0E80→1001    DoIP                       DiagnosticSessionControl（10 03）に応答なし | No response to DiagnosticSessionControl (10 03) | 1 @#42
+2 nofinal  3.310000 ETH1 1001→0E80    DoIP                       RoutineControl（31 01 FF 00）：NRC 78（応答待ち）のあと最終応答なし | RoutineControl (31 01 FF 00): no final response after NRC 78 (response pending) | 1 @#44
+2 nrc      3.410000 ETH1 1001→0E80    DoIP                       WriteDataByIdentifier: NRC 22 conditionsNotCorrect | WriteDataByIdentifier: NRC 22 conditionsNotCorrect | 1 @#46
+2 nofinal  3.720000 ETH1 1002→0E80    DoIP                       DiagnosticSessionControl（10 01）：NRC 78（応答待ち）のあと最終応答なし | DiagnosticSessionControl (10 01): no final response after NRC 78 (response pending) | 1 @#54
+2 sd       4.050000 ETH1 1234.0001    -                          192.168.0.10 の OfferService が TTL（3 秒）の間に更新されず、サービスが消えた | OfferService from 192.168.0.10 was not renewed within its TTL (3 s); the service expired | 1 @#59
+2 tcp      5.020000 ETH1 -            192.168.0.10:30601 → 192.168.0.20:30602 再送 1 回（計 18 バイト） | 1 retransmission (18 bytes in all) | 1 @#65
+2 asm      5.030000 ETH1 -            192.168.0.10 → 192.168.0.20 TCP でつなげる途中の SOME/IP が完結しなかった（フレーム 1 個） | SOME/IP data joined over TCP was never completed (1 frame) | 1 @#66
+2 tcp      5.040000 ETH1 -            192.168.0.10:30601 → 192.168.0.20:30602 データの欠け 1 回（計 8 バイト） | 1 gap in the data (8 bytes in all) | 1 @#67
+2 asm      6.100000 ETH1 -            192.168.0.10 → 192.168.0.20 SOME/IP-TP のセグメントがそろわなかった（1 組・フレーム 2 個） | SOME/IP-TP segments did not all arrive (1 message, 2 frames) | 1 @#75
+2 asm      6.300000 ETH1 -            192.168.0.10 → 192.168.0.20 IP フラグメントがそろわなかった（1 組・フレーム 1 個） | IP fragments did not all arrive (1 datagram, 1 frame) | 1 @#79
+1 sd       1.080000 ETH1 3000.0001    -                          192.168.0.10 が StopOfferService を送った | 192.168.0.10 sent StopOfferService | 1 @#14
+--- 19 / 19 as expected, nothing extra
+BLF same as ASC: true
+SOME/IP wait 2 s: 1234.0002 x2 @2,2.4
+SOME/IP wait 0.001 s: 1234.0001 x2 @1,1.2 / 1234.0003 x1 @1.1 / 1234.0002 x4 @2,2.2,2.4,19.6 / 1234.0004 x1 @2.1
+DoIP first wait 0.01 s: 0E80→1001 @3.2
+--- eth.asc
+3 doipnack 6.200900 ETH1 1001→0E80    DiagnosticMessageNACK      DiagnosticMessageNACK: NACK 03 unknown target address | DiagnosticMessageNACK: NACK 03 unknown target address | 1 @#154
+2 sierr    5.003100 ETH1 1234.0001    -                          Error の応答（E_NOT_OK）· 192.168.0.10 → 192.168.0.20 | Error response (E_NOT_OK) · 192.168.0.10 → 192.168.0.20 | 1 @#131
+2 tcp      5.216000 ETH1 -            192.168.0.20:13400 → 192.168.0.100:50000 再送 1 回（計 22 バイト） | 1 retransmission (22 bytes in all) | 1 @#143
+2 nrc      6.010900 ETH1 1001→0E80    DoIP                       WriteDataByIdentifier: NRC 13 incorrectMessageLengthOrInvalidFormat | WriteDataByIdentifier: NRC 13 incorrectMessageLengthOrInvalidFormat | 1 @#151
+--- reassembly.asc
+2 asm      1.008000 ETH1 -            192.168.0.10 → 192.168.0.20 SOME/IP-TP のセグメントがそろわなかった（1 組・フレーム 2 個） | SOME/IP-TP segments did not all arrive (1 message, 2 frames) | 1 @#8
+2 tcp      1.013000 ETH1 -            192.168.0.10:30601 → 192.168.0.20:30602 再送 1 回（計 15 バイト） | 1 retransmission (15 bytes in all) | 1 @#13
+2 asm      1.015000 ETH1 -            192.168.0.10 → 192.168.0.20 TCP でつなげる途中の SOME/IP が完結しなかった（フレーム 1 個） | SOME/IP data joined over TCP was never completed (1 frame) | 1 @#15
+2 tcp      1.016000 ETH1 -            192.168.0.10:30601 → 192.168.0.20:30602 データの欠け 1 回（計 8 バイト） | 1 gap in the data (8 bytes in all) | 1 @#16
+--- decode_report.asc
+2 tcp      0.300000 ETH1 -            192.168.0.100:50000 → 192.168.0.20:3496 再送 2 回（計 42 バイト） | 2 retransmissions (42 bytes in all) | 2 @#20,#31
+badge: 18
+count: エラー 3 / 警告 15 / 情報 1 | waits 5 5 1
+--- screen
+エラー | DoIP NACK・拒否 | 3.011000 | ETH1 | 1001→0E81 | RoutingActivationResponse | RoutingActivationResponse: 02 denied: SA differs | 1
+エラー | DoIP NACK・拒否 | 3.601000 | ETH1 | 1001→0E80 | DiagnosticMessageNACK | DiagnosticMessageNACK: NACK 06 target unreachable | 1
+エラー | DoIP NACK・拒否 | 3.901000 | ETH1 |  | GenericHeaderNACK | GenericHeaderNACK: 01 unknown payload type | 1
+警告 | SD の異常 | 0.610000 | ETH1 | 1234.0001 | Eventgroup 0x0002 | 192.168.0.10 が SubscribeEventgroupNack を返した（購読を断った） | 1
+警告 | SOME/IP エラー応答 | 1.003000 | ETH1 | 1234.0001 |  | Error の応答（E_NOT_READY）· 192.168.0.10 → 192.168.0.20 | 1
+警告 | SOME/IP エラー応答 | 1.104000 | ETH1 | 1234.0003 |  | Response の返り値が E_NOT_OK · 192.168.0.10 → 192.168.0.20 | 1
+警告 | SOME/IP 応答なし | 2.000000 | ETH1 | 1234.0002 |  | 192.168.0.10 から応答なし（192.168.0.20 からの Request。待ち 1 秒） | 2
+警告 | SOME/IP 応答なし | 2.100000 | ETH1 | 1234.0004 |  | 192.168.0.10 から応答なし（192.168.0.20 からの Request。待ち 1 秒） | 1
+警告 | 応答なし | 3.200000 | ETH1 | 0E80→1001 | DoIP | DiagnosticSessionControl（10 03）に応答なし | 1
+警告 | 最終応答なし | 3.310000 | ETH1 | 1001→0E80 | DoIP | RoutineControl（31 01 FF 00）：NRC 78（応答待ち）のあと最終応答なし | 1
+警告 | 否定応答 | 3.410000 | ETH1 | 1001→0E80 | DoIP | WriteDataByIdentifier: NRC 22 conditionsNotCorrect | 1
+警告 | 最終応答なし | 3.720000 | ETH1 | 1002→0E80 | DoIP | DiagnosticSessionControl（10 01）：NRC 78（応答待ち）のあと最終応答なし | 1
+警告 | SD の異常 | 4.050000 | ETH1 | 1234.0001 |  | 192.168.0.10 の OfferService が TTL（3 秒）の間に更新されず、サービスが消えた | 1
+警告 | TCP の再送・欠け | 5.020000 | ETH1 |  | 192.168.0.10:30601 → 192.168.0.20:30602 | 再送 1 回（計 18 バイト） | 1
+警告 | 組み立ての欠け | 5.030000 | ETH1 |  | 192.168.0.10 → 192.168.0.20 | TCP でつなげる途中の SOME/IP が完結しなかった（フレーム 1 個） | 1
+警告 | TCP の再送・欠け | 5.040000 | ETH1 |  | 192.168.0.10:30601 → 192.168.0.20:30602 | データの欠け 1 回（計 8 バイト） | 1
+警告 | 組み立ての欠け | 6.100000 | ETH1 |  | 192.168.0.10 → 192.168.0.20 | SOME/IP-TP のセグメントがそろわなかった（1 組・フレーム 2 個） | 1
+警告 | 組み立ての欠け | 6.300000 | ETH1 |  | 192.168.0.10 → 192.168.0.20 | IP フラグメントがそろわなかった（1 組・フレーム 1 個） | 1
+情報 | SD の異常 | 1.080000 | ETH1 | 3000.0001 |  | 192.168.0.10 が StopOfferService を送った | 1
+kind options: 全て, 否定応答, 応答なし, 最終応答なし, SOME/IP エラー応答, SOME/IP 応答なし, SD の異常, DoIP NACK・拒否, TCP の再送・欠け, 組み立ての欠け
+detail: 警告 SOME/IP 応答なし ETH1 1234.0002 192.168.0.10 から応答なし（192.168.0.20 からの Request。待ち 1 秒） SOME/IP の Request に、同じ Client・Session の Response か Error が「SOME/IP 応答待ち」の時間（初期値 1 秒）の間に、要求の宛先から来なかった。待ちを過ぎてから来た応答も数えます。RequestNoReturn と、待ちの途中でログが終わった要求は除きます。 Ethernet タブで表示 発生
+buttons: Ethernet タブで表示, 2.000, 2.400
+Ethernet tab (1st): eth | SOME/IP #20 | 20 2.000000 1 Tx 192.168.0.20:30502 192.168.0.10:30501 SOME/IP 60 1234
+Ethernet tab (2nd time): eth | SOME/IP #27 | 27 2.400000 1 Tx 192.168.0.20:30502 192.168.0.10:30501 SOME/IP 60 1234
+SOME/IP wait 2 s: 警告 | SOME/IP 応答なし | 2.000000 | ETH1 | 1234.0002 |  | 192.168.0.10 から応答なし（192.168.0.20 からの Request。待ち 2 秒） | 2 | エラー 3 / 警告 14 / 情報 1
+after reload, waits: 5 5 2
+invalid SOME/IP wait (0) → kept: 2
+en: Severity AllErrors and warningsErrors only | Kind All | Response wait s | After 78 s | SOME/IP wait s
+--- en
+Error | DoIP NACK / refusal | 3.011000 | ETH1 | 1001→0E81 | RoutingActivationResponse | RoutingActivationResponse: 02 denied: SA differs | 1
+Error | DoIP NACK / refusal | 3.601000 | ETH1 | 1001→0E80 | DiagnosticMessageNACK | DiagnosticMessageNACK: NACK 06 target unreachable | 1
+Error | DoIP NACK / refusal | 3.901000 | ETH1 |  | GenericHeaderNACK | GenericHeaderNACK: 01 unknown payload type | 1
+Warning | SD problem | 0.610000 | ETH1 | 1234.0001 | Eventgroup 0x0002 | 192.168.0.10 sent SubscribeEventgroupNack (the subscription was refused) | 1
+Warning | SOME/IP error response | 1.003000 | ETH1 | 1234.0001 |  | Error response (E_NOT_READY) · 192.168.0.10 → 192.168.0.20 | 1
+Warning | SOME/IP error response | 1.104000 | ETH1 | 1234.0003 |  | Response with return code E_NOT_OK · 192.168.0.10 → 192.168.0.20 | 1
+Warning | SOME/IP no response | 2.000000 | ETH1 | 1234.0002 |  | No response from 192.168.0.10 (request from 192.168.0.20, wait 2 s) | 2
+Warning | No response | 3.200000 | ETH1 | 0E80→1001 | DoIP | No response to DiagnosticSessionControl (10 03) | 1
+en detail: Error DoIP NACK / refusal ETH1 1001→0E81 RoutingActivationResponse RoutingActivationResponse: 02 denied: SA differs DoIP NACKs and refusals: GenericHeaderNACK, DiagnosticMessageNACK, and RoutingActiva
+page errors: none
