@@ -961,18 +961,20 @@ function diagDecode(S,ranges,opts={}){
    o.t1: 要求から最初の応答までの待ち [s]、o.t2: NRC 0x78（応答待ち）から次の応答までの待ち [s]。どちらも初期値 5 秒（このツールの仮の値で、規格の値ではない）。
    応答は diagDecode が要求 ID と応答 ID の組（7E0↔7E8、18DA10F1↔18DAF110 など）で対応付けたものだけを見る（別の ECU の応答では満たさない）。
    ECU（応答 ID）ごとに：待ちの間に応答が来なければ「応答なし」、78 のあと待ちの間に次の応答が来なければ「最終応答なし」（78 が続けば待ちを延ばす）。
-   応答不要の要求（サブ機能の 0x80）と、待ちの途中でログが終わった要求は数えない。
-   機能アドレス（7DF・18DBxxxx）の要求は、応答するはずの ECU が分からないので「応答なし」は出さず、応答した ECU の最終応答だけを見る */
+   待ちの途中でログが終わった要求は数えない。
+   応答不要の要求（サブ機能の 0x80）は「応答なし」を出さないが、78 を返した ECU の最終応答は見る
+   （78 を返すと肯定応答の抑止が解除されるため。AUTOSAR DCM SWS_Dcm_00203）。
+   機能アドレス（7DF・18DBxxxx）の要求も、応答するはずの ECU が分からないので「応答なし」は出さず、78 を返した ECU の最終応答だけを見る */
 const SUPPR=new Set([0x10,0x11,0x19,0x27,0x28,0x29,0x31,0x3E,0x85,0x86,0x87]); // 応答抑止ビット（0x80）を持つサービス
 function diagNoResp(D,end,o={}){const t1=o.t1??5,t2=o.t2??5,E=1e-7,out=[];
   for(const q of D){if(q.kind!=='Req')continue;
-    if(SUPPR.has(q.sid)&&q.pl.length>1&&(q.pl[1]&0x80))continue;
+    const sup=SUPPR.has(q.sid)&&q.pl.length>1&&!!(q.pl[1]&0x80); // 応答不要（応答がなくて正常）
     const by=new Map();for(const r of q.rs||[]){const k=(r.ext?'x':'')+r.id;let L=by.get(k);if(!L)by.set(k,L=[]);L.push(r);}
     // 1 つの ECU の応答の列 → null（問題なし・判定できない）か {kind, r: 最後の 78}
     const judge=rs=>{let dl=q.t+t1,p78=null;
       for(const r of rs){if(r.t>dl+E)break;if(r.kind==='Neg'&&r.nrc===0x78){p78=r;dl=r.t+t2;continue;}return null;}
       if(dl>end+E)return null;return p78?{kind:'nofinal',r:p78}:{kind:'noresp',r:null};};
-    if(q.func){for(const rs of by.values()){const x=judge(rs);if(x&&x.kind==='nofinal')out.push({q,...x});}continue;}
+    if(q.func||sup){for(const rs of by.values()){const x=judge(rs);if(x&&x.kind==='nofinal')out.push({q,...x});}continue;} // 78 を返した ECU だけ
     if(!by.size){const x=judge([]);if(x)out.push({q,...x});continue;}
     for(const rs of by.values()){const x=judge(rs);if(x)out.push({q,...x});}}
   return out;}
@@ -2216,8 +2218,8 @@ const AKC={gap:['周期送信のメッセージ（間隔の 8 割以上が周期
   nrc:['診断の否定応答（NRC 0x78 = 応答待ちは除く）。','Negative diagnostic responses (except NRC 0x78, response pending).'],
   noresp:['診断の要求に、その ECU（7E0 なら 7E8 など、要求と組になる ID）から「応答待ち」の時間（初期値 5 秒）の間に応答がなかった。別の ECU の応答では満たしません。応答を要らないと指定した要求（サブ機能の 0x80）と、待ちの途中でログが終わった要求は除きます。機能アドレス（7DF・18DBxxxx）の要求は、応答するはずの ECU が分からないので調べません。',
     'No response from the ECU that pairs with the request (for example 7E8 for 7E0) within the "response wait" (5 s by default). A response from another ECU does not count. Requests that ask for no response (sub-function bit 0x80) and requests whose wait runs past the end of the log are not counted. Functional requests (7DF, 18DBxxxx) are not checked, because the ECUs that should answer are not known.'],
-  nofinal:['NRC 0x78（応答待ち）を返した ECU から、「78 のあと」の時間（初期値 5 秒）の間に次の応答が来なかった。78 が続けば、そのたびに待ちを延ばします。機能アドレスの要求も、78 を返した ECU ごとに調べます。',
-    'An ECU sent NRC 0x78 (response pending) and nothing followed within the "after 78" wait (5 s by default). Each further 78 extends the wait. Functional requests are checked for each ECU that sent 78.'],
+  nofinal:['NRC 0x78（応答待ち）を返した ECU から、「78 のあと」の時間（初期値 5 秒）の間に次の応答が来なかった。78 が続けば、そのたびに待ちを延ばします。機能アドレスの要求と、応答を要らないと指定した要求（0x80。78 を返すと最終応答が必要になる）も、78 を返した ECU ごとに調べます。',
+    'An ECU sent NRC 0x78 (response pending) and nothing followed within the "after 78" wait (5 s by default). Each further 78 extends the wait. Functional requests and requests that ask for no response (bit 0x80; sending 78 makes a final response necessary) are also checked for each ECU that sent 78.'],
   isotp:['ISO-TP の順番の誤りや、最初のフレームのない続きのフレーム。','ISO-TP sequence errors, or consecutive frames without a first frame.']};
 const akName=k=>$t(AK[k][0],AK[k][1]);
 const sevName=s=>s===3?$t('エラー','Error'):s===2?$t('警告','Warning'):$t('情報','Info');

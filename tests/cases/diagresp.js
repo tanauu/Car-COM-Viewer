@@ -51,6 +51,13 @@ const CASES = [
   ['log ends exactly at the deadline', [[1, 1, '7E0', RQ]], {}, ['noresp 7E0 @1']],
   ['suppress bit 3E 80: no answer needed', [[0, 1, '7E0', '02 3E 80']], {}, []],
   ['3E 00 without answer', [[0, 1, '7E0', '02 3E 00']], {}, ['noresp 7E0 @0']],
+  // 応答不要（0x80）＋ NRC 0x78：78 を返すと肯定応答の抑止が解除される（AUTOSAR DCM SWS_Dcm_00203）ので、最終応答を待つ
+  ['suppress bit 10 83: no answer needed', [[0, 1, '7E0', '02 10 83']], {}, []],
+  ['suppress bit 10 83 + 78 + final', [[0, 1, '7E0', '02 10 83'], [0.05, 1, '7E8', '03 7F 10 78'], [1, 1, '7E8', '06 50 03 00 32 01 F4']], {}, []],
+  ['suppress bit 10 83 + 78, no final', [[0, 1, '7E0', '02 10 83'], [0.05, 1, '7E8', '03 7F 10 78']], {}, ['nofinal 7E8 @0.05']],
+  ['suppress bit 10 83 + NRC 31 (final)', [[0, 1, '7E0', '02 10 83'], [0.05, 1, '7E8', '03 7F 10 31']], {}, []],
+  ['suppress bit + 78, log ends in the wait', [[0, 1, '7E0', '02 10 83'], [4, 1, '7E8', '03 7F 10 78']], {}, []],
+  ['functional 7DF 10 83: 7E8 78 + final, 7E9 78 only', [[0, 1, '7DF', '02 10 83'], [0.05, 1, '7E8', '03 7F 10 78'], [0.06, 1, '7E9', '03 7F 10 78'], [1, 1, '7E8', '06 50 03 00 32 01 F4']], {}, ['nofinal 7E9 @0.06']],
 ];
 
 module.exports = async t => {

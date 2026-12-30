@@ -30,7 +30,13 @@ log ends during the 78 wait                    none
 log ends exactly at the deadline               noresp 7E0 @1
 suppress bit 3E 80: no answer needed           none
 3E 00 without answer                           noresp 7E0 @0
---- 32 / 32 as expected
+suppress bit 10 83: no answer needed           none
+suppress bit 10 83 + 78 + final                none
+suppress bit 10 83 + 78, no final              nofinal 7E8 @0.05
+suppress bit 10 83 + NRC 31 (final)            none
+suppress bit + 78, log ends in the wait        none
+functional 7DF 10 83: 7E8 78 + final, 7E9 78 only nofinal 7E9 @0.06
+--- 38 / 38 as expected
 response time: 7E0 Req answers 1 | 7E1 Req answers 0 | 7E8 Pos 200.0 ms
 screen: 警告 | 応答なし | 0.100000 | 1 | 7E1 | DiagnosticSessionControl（10 03）に応答なし | 1 | waits 5 5
 first wait 0.15 s: 警告 | 応答なし | 0.000000 | 1 | 7E0 | DiagnosticSessionControl（10 03）に応答なし | 1 / 警告 | 応答なし | 0.100000 | 1 | 7E1 | DiagnosticSessionControl（10 03）に応答なし | 1
