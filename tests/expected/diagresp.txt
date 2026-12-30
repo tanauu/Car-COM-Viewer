@@ -1,0 +1,41 @@
+2 ECUs: 7E0 answered, 7E1 not                  noresp 7E1 @0.1
+1 ECU answered                                 none
+1 ECU not answered                             noresp 7E0 @0
+2 ECUs both answered                           none
+2 ECUs neither answered                        noresp 7E0 @0, noresp 7E1 @0.1
+same ECU, 2nd of 3 missing                     noresp 7E0 @1
+answer on another Ch                           noresp 7E0 @0
+29bit: 2 ECUs, one answered                    noresp 18DA20F1x @0.2
+functional 7DF: 2 answers                      none
+functional 7DF: 1 answer                       none
+functional 7DF: no answer                      none
+functional 29bit 18DB33F1                      none
+78 then final                                  none
+78, no final                                   nofinal 7E8 @0.05
+78 x3 then final (each < 5 s)                  none
+78 x2, the 2nd final too late                  nofinal 7E8 @4
+functional: 78 from 7E9 only, no final         nofinal 7E9 @0.06
+physical: 7E0 78+final, 7E1 78 only            nofinal 7E9 @0.3
+78 from another ECU does not count             noresp 7E0 @0
+answer at exactly 5.000 s                      none
+answer at 5.001 s                              noresp 7E0 @0
+first wait 0.1 s, answer at 0.2 s              [t1 0.1 s, t2 5 s] noresp 7E0 @0
+first wait 0.3 s, answer at 0.2 s              [t1 0.3 s, t2 5 s] none
+78 wait 1 s, final 2 s after 78                [t1 5 s, t2 1 s] nofinal 7E8 @0.05
+78 wait 3 s, final 2 s after 78                [t1 5 s, t2 3 s] none
+first wait 0.01 s does not change the 78 wait  [t1 0.01 s, t2 5 s] none
+log ends during the first wait                 none
+log ends during the first wait (t1 3 s)        [t1 3 s, t2 5 s] noresp 7E0 @2
+log ends during the 78 wait                    none
+log ends exactly at the deadline               noresp 7E0 @1
+suppress bit 3E 80: no answer needed           none
+3E 00 without answer                           noresp 7E0 @0
+--- 32 / 32 as expected
+response time: 7E0 Req answers 1 | 7E1 Req answers 0 | 7E8 Pos 200.0 ms
+screen: 警告 | 応答なし | 0.100000 | 1 | 7E1 | DiagnosticSessionControl（10 03）に応答なし | 1 | waits 5 5
+first wait 0.15 s: 警告 | 応答なし | 0.000000 | 1 | 7E0 | DiagnosticSessionControl（10 03）に応答なし | 1 / 警告 | 応答なし | 0.100000 | 1 | 7E1 | DiagnosticSessionControl（10 03）に応答なし | 1
+criteria: 警告 応答なし Ch1 7E0 DiagnosticSessionControl（10 03）に応答なし 診断の要求に、その ECU（7E0 なら 7E8 など、要求と組になる ID）から「応答待ち」の時間（初期値 5 秒）の間に応答がなか
+after reload, waits: 0.15 5
+invalid 78 wait (-1) → kept: 5
+en: Severity AllErrors and warningsErrors only | Kind All | Response wait s | After 78 s
+page errors: none
