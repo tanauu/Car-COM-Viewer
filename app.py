@@ -10,7 +10,7 @@ from PySide6.QtWebEngineCore import (
 )
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
-VIEWER = Path(__file__).resolve().with_name("Car_COM_Viewer_v2.3.html")
+VIEWER = Path(__file__).resolve().with_name("Car_COM_Viewer_v2.4.html")
 TABS = ("trace", "ext", "stats", "anom", "graph", "diag", "eth")
 
 

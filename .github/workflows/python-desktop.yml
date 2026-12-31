@@ -2,7 +2,7 @@ name: Python desktop smoke test
 on:
   push:
     branches: [python-desktop]
-    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'Car_COM_Viewer_v2.3.html']
+    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'Car_COM_Viewer_v2.4.html']
   workflow_dispatch:
 permissions:
   contents: read

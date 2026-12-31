@@ -8,7 +8,7 @@ source = Path(__file__).resolve().parent
 target = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else source / "CarCOMViewer.app"
 if sys.platform != 'darwin' or target.suffix != '.app' or target.exists():
     raise SystemExit('Choose a new .app path on macOS')
-files = ['app.py','Car_COM_Viewer_v2.3.html','requirements.txt','CarCOMViewer.icns','CarCOMViewer.png']
+files = ['app.py','Car_COM_Viewer_v2.4.html','requirements.txt','CarCOMViewer.icns','CarCOMViewer.png']
 if not all((source / name).is_file() for name in files):
     raise SystemExit('Run from the extracted python-desktop project')
 contents = target / 'Contents'
@@ -39,7 +39,7 @@ if ! command -v uv >/dev/null; then
   exit 1
 fi
 if [[ "$1" == "--check-paths" ]]; then
-  [[ -f app.py && -f requirements.txt && -f Car_COM_Viewer_v2.3.html ]]
+  [[ -f app.py && -f requirements.txt && -f Car_COM_Viewer_v2.4.html ]]
   exit $?
 fi
 # Keep a launch log: Finder shows nothing when start-up fails.

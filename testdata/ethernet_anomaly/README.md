@@ -22,7 +22,7 @@ DB（ARXML）は要りません。
 
 ## 手順
 
-1. `Car_COM_Viewer_v2.3.html` を開き、「ログを開く」で `eth_anomaly.asc`（または `.blf`）を読み込む。
+1. `Car_COM_Viewer_v2.4.html` を開き、「ログを開く」で `eth_anomaly.asc`（または `.blf`）を読み込む。
 2. 「異常検出」タブを開く。Ch の列が `ETH1` の行が Ethernet です。
 3. 行を選ぶと、右に説明と発生した時刻が出る。「Ethernet タブで表示」や時刻のボタンで、Ethernet タブのそのフレームへ移る。
 
