@@ -22,7 +22,7 @@ function loadCore(html) {
   const a = s.indexOf('<script>') + 8, b = s.indexOf('</script>', a);
   const m = { exports: {} };
   const ctx = vm.createContext({
-    module: m, console, setTimeout, DecompressionStream, Response, Blob, TextDecoder, TextEncoder, BigInt, DataView,
+    module: m, console, setTimeout, DecompressionStream, CompressionStream, Response, Blob, TextDecoder, TextEncoder, BigInt, DataView,
     Uint8Array, Uint16Array, Uint32Array, Int8Array, Int32Array, Float32Array, Float64Array,
     Math, Number, String, Array, Map, Set, Object, Error, Promise, parseInt, isNaN, isFinite, JSON, Symbol, RegExp, Date, Infinity, NaN,
   });

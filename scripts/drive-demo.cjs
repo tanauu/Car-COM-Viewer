@@ -1,6 +1,6 @@
 // Run from the repository root. The downloadable application stays unchanged.
 const fs = require('node:fs');
-const app = fs.readFileSync('Car_COM_Viewer_v2.3.html','utf8');
+const app = fs.readFileSync('VehBusLens_v2.4.html','utf8');
 // Combine synthetic recordings only. Keep the original CAN timeline intact.
 const read = path => fs.readFileSync('testdata/'+path,'utf8').split(/\r?\n/);
 const original = read('graph/many.asc');
@@ -40,6 +40,9 @@ for(const line of read('ethernet/eth.asc')){
   const m=line.trim().match(/^([\d.]+)\s+(ETH .+)$/);
   if(m) add(Number(m[1])+1,m[2]);
 }
+// Event markers demo: Chassis (220) stops between 9.5 s and 11.0 s, so the
+// "CAN Timeout" marker matches a real gap (the anomaly tab finds it too).
+for(let i=frames.length-1;i>=0;i--){const [time,,id]=frames[i].trim().split(/\s+/);if(id==='220'&&+time>9.5&&+time<11)frames.splice(i,1);}
 frames.sort((a,b)=>parseFloat(a)-parseFloat(b));
 const log=[...original.slice(0,3),...frames,'End TriggerBlock',''].join('\n');
 fs.mkdirSync('_site',{recursive:true});
@@ -64,6 +67,17 @@ window.addEventListener('load', async () => {
     if (!e) throw Error('Missing signal '+name);
     addSeries(+e.m, e.o, e.mn+'.'+name);
   }
+  // Event markers at the moments the demo signals change (Ignition, Gear, VehSpeed, Brake, the Chassis gap)
+  for (const [t, title, cat, comment] of [
+    [0.901, 'IG ON', 'normal', 'Ignition 0 → 1'],
+    [2.001, 'Acceleration Start', 'general', 'Gear 0 → 1, VehSpeed rising'],
+    [4.001, 'Gear Change', 'general', 'Gear 2 → 3'],
+    [4.640, 'High Speed', 'review', 'VehSpeed ≥ 100 km/h'],
+    [8.701, 'Brake ON', 'warning', 'Brake 0 → 1'],
+    [9.512, 'CAN Timeout', 'error', 'Chassis (0x220) stops for 1.5 s'],
+    [11.002, 'Recovery', 'normal', 'Chassis (0x220) is sent again, Brake 1 → 0'],
+  ]) mkNew({t, title, cat, comment});
+  mkChanged();
   G.cur = 12.5;
   $('#fJump').value = G.cur.toFixed(6);
   jumpTime(G.cur);
@@ -85,6 +99,8 @@ window.addEventListener('load', async () => {
   } else if (mode==='trace') jumpTime(12.5);
   else if (mode==='workspace') wsSaveAsk();
   else if (mode==='export') $('#bExp').click();
+  else if (mode==='markers') { setView(0, 14, false); MK.sel = MK.list.find(m => m.title === 'CAN Timeout').id; mkOpen(true); drawG(); }
+  else if (mode==='trim') { setView(5, 16, false); trOpen({mode:'am', mks:[MK.list.find(m => m.title === 'CAN Timeout').id]}); }
   else if (['stats','ext','diag','anom','eth','doip'].includes(mode)) {
     showTab(mode==='doip'?'eth':mode);
     if (mode==='eth'||mode==='doip') setXM(mode==='eth'?'s':'d');

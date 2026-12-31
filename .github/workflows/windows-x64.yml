@@ -1,0 +1,81 @@
+name: Windows x64 desktop
+on:
+  push:
+    branches: [python-desktop, v2.4, feature/rename-vehbuslens]
+    paths: ['VehBusLens.ico', 'VehBusLens.png', 'windows_version.txt', 'app.py', 'desktop_smoke.py', 'windows_entry.py', 'VehBusLens_v2.4.html', 'tests/desktop_migration.py', '.github/workflows/windows-x64.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Build a portable folder
+        run: |
+          python -m pip install PySide6==6.8.3 pyinstaller==6.16.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --noupx --name VehBusLens --icon VehBusLens.ico --version-file windows_version.txt --add-data "VehBusLens.png:." --hidden-import desktop_smoke --add-data "VehBusLens_v2.4.html:." --add-data "testdata/graph/many.dbc:testdata/graph" --add-data "testdata/graph/many.asc:testdata/graph" --add-data "testdata/ethernet/eth.arxml:testdata/ethernet" --add-data "testdata/ethernet/eth.blf:testdata/ethernet" windows_entry.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item LICENSE,DESKTOP.md dist/VehBusLens
+          $site = python -c "import sysconfig; print(sysconfig.get_path('purelib'))"
+          New-Item -ItemType Directory dist/VehBusLens/licenses
+          Get-ChildItem -Path "$site/*" -Directory -Include 'PySide6*','shiboken6*','pyinstaller*.dist-info' | ForEach-Object {
+            $dest = "dist/VehBusLens/licenses/$($_.Name)"
+            New-Item -ItemType Directory -Path $dest | Out-Null
+            Get-ChildItem $_.FullName -Filter 'LICENSE*' | Copy-Item -Destination $dest -Recurse
+          }
+          Copy-Item "$env:pythonLocation/LICENSE.txt" dist/VehBusLens/licenses/Python.txt
+      - name: Test the packaged executable
+        run: |
+          $dir = Join-Path $PWD 'dist/VehBusLens'
+          $proc = Start-Process "$dir/VehBusLens.exe" -ArgumentList '--smoke-test' -WorkingDirectory $env:RUNNER_TEMP -PassThru
+          if (!$proc.WaitForExit(120000)) { $proc.Kill(); throw 'Application timeout' }
+          Get-Content "$env:RUNNER_TEMP/desktop-test.log"
+          if ($proc.ExitCode -ne 0) { throw 'Packaged test failed' }
+          Copy-Item "$env:RUNNER_TEMP/desktop-test.png" desktop-test.png
+      - name: Settings and browser storage of Car COM Viewer carry over
+        run: |
+          git fetch --depth=1 origin tag v2.4
+          git show v2.4:Car_COM_Viewer_v2.4.html | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP/old_viewer.html"
+          python tests/desktop_migration.py "$env:RUNNER_TEMP/old_viewer.html"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Check the name, version and icon of the executable
+        run: |
+          $exe = Get-Item 'dist/VehBusLens/VehBusLens.exe'
+          $v = $exe.VersionInfo
+          $v | Format-List ProductName,FileDescription,OriginalFilename,InternalName,ProductVersion,FileVersion,CompanyName,LegalCopyright
+          if ($v.ProductName -ne 'VehBusLens' -or $v.FileDescription -ne 'VehBusLens - Automotive Network & Signal Analyzer' -or
+              $v.OriginalFilename -ne 'VehBusLens.exe' -or $v.InternalName -ne 'VehBusLens' -or $v.ProductVersion -ne '2.4') { throw 'Wrong version resource' }
+          Add-Type -AssemblyName System.Drawing
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exe.FullName).ToBitmap()
+          $ref = (New-Object System.Drawing.Icon 'VehBusLens.ico', 32, 32).ToBitmap()
+          $same = 0; for ($x = 0; $x -lt 32; $x += 4) { for ($y = 0; $y -lt 32; $y += 4) { if ($icon.GetPixel($x, $y) -eq $ref.GetPixel($x, $y)) { $same++ } } }
+          "icon pixels matching VehBusLens.ico: $same / 64"
+          if ($same -lt 48) { throw 'The executable does not carry VehBusLens.ico' }
+          if (Get-ChildItem -Recurse dist/VehBusLens -Include '*CarCOM*','*Car_COM*','*Car COM*') { throw 'Old file names in the package' }
+      - name: Start the application normally and check the window title
+        run: |
+          $dir = Join-Path $PWD 'dist/VehBusLens'
+          $proc = Start-Process "$dir/VehBusLens.exe" -WorkingDirectory $env:RUNNER_TEMP -PassThru
+          $title = ''
+          for ($i = 0; $i -lt 90 -and $title -notlike 'VehBusLens v2.4*'; $i++) { Start-Sleep 1; $proc.Refresh(); $title = $proc.MainWindowTitle }
+          "window title: $title"
+          Stop-Process -Id $proc.Id
+          if ($title -ne 'VehBusLens v2.4') { throw "Wrong window title: $title" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VehBusLens-v2.4-Windows-x64
+          path: dist/VehBusLens/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-preview
+          path: desktop-test.png

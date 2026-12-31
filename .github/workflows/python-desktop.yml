@@ -1,0 +1,66 @@
+name: Python desktop smoke test
+on:
+  push:
+    branches: [python-desktop, v2.4, feature/rename-vehbuslens]
+    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'VehBusLens_v2.4.html', 'tests/**', 'testdata/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-render-util0 libegl1 libnss3 libasound2t64 fonts-noto-cjk
+          python -m pip install -r requirements.txt
+      - run: xvfb-run -a -s "-screen 0 1600x1000x24" python -u desktop_smoke.py
+      - name: Settings and browser storage of Car COM Viewer carry over
+        run: |
+          git fetch --depth=1 origin tag v2.4
+          git show v2.4:Car_COM_Viewer_v2.4.html > "$RUNNER_TEMP/old_viewer.html"
+          xvfb-run -a python -u tests/desktop_migration.py "$RUNNER_TEMP/old_viewer.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-preview
+          path: desktop-test.png
+  # BLF files written by "Trim log", read back by an independent BLF reader (python-can)
+  blf-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install "python-can==4.*"
+      - name: Write and check BLF files
+        run: |
+          set -e
+          mkdir -p out
+          node tests/gen/blf_export.js testdata/trim/trim_mix.asc out/full.blf
+          python tests/gen/blf_check.py testdata/trim/trim_mix.asc out/full.blf
+          node tests/gen/blf_export.js testdata/trim/trim_mix.asc out/part.blf 1 2.5 --reset --marker "1.5:IG ON:イグニッション ON"
+          python tests/gen/blf_check.py testdata/trim/trim_mix.asc out/part.blf --range 1 2.5 --offset 1
+          node tests/gen/blf_export.js testdata/graph/many.asc out/many.blf
+          python tests/gen/blf_check.py testdata/graph/many.asc out/many.blf
+          node tests/gen/blf_export.js testdata/anomaly/anomaly.asc out/anomaly.blf
+          python tests/gen/blf_check.py testdata/anomaly/anomaly.asc out/anomaly.blf
+          node tests/gen/blf_export.js testdata/ethernet/eth.blf out/eth.blf
+          python tests/gen/blf_check.py testdata/ethernet/eth.blf out/eth.blf
+          node tests/gen/blf_export.js testdata/ethernet/eth.asc out/eth_asc.blf
+          python tests/gen/blf_check.py testdata/ethernet/eth.asc out/eth_asc.blf
+          node tests/gen/blf_export.js testdata/ethernet_anomaly/eth_anomaly.blf out/eth_anomaly.blf
+          python tests/gen/blf_check.py testdata/ethernet_anomaly/eth_anomaly.blf out/eth_anomaly.blf

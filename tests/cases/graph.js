@@ -42,6 +42,12 @@ module.exports = async t => {
   t.log('expected Speed', expect(+m[1], +m[2], 'sp')); t.log('expected Rpm  ', expect(+m[1], +m[2], 'rpm'));
   await p.click('#gCurClr'); t.log('clear:', await tbl());
   await p.click('#gCurB'); t.log('B button:', (await tbl()).split('\n')[0]);
+  // 表を隠す: B は残し、表だけたたむ（グラフが広がる）。たたんだことは記憶し、表示に戻せる
+  const fold = () => p.evaluate(() => { const el = document.querySelector('#gstat'), tb = el.querySelector('table');
+    return `B=${ccvState().G.cur2 != null} table=${getComputedStyle(tb).display !== 'none'} btn="${el.querySelector('#gsTog').textContent}" expanded=${el.querySelector('#gsTog').getAttribute('aria-expanded')} stat=${Math.round(el.getBoundingClientRect().height)} graph=${Math.round(document.querySelector('#gwrap').getBoundingClientRect().height)} saved=${localStorage.getItem('canla-gstat-hide')}`; });
+  t.log('table shown: ', await fold());
+  await p.click('#gsTog'); await p.waitForTimeout(100); t.log('table hidden:', await fold());
+  await p.click('#gsTog'); await p.waitForTimeout(100); t.log('table shown: ', await fold());
   await p.click('#gsClr'); t.log('clear B:', await tbl());
 
   // 段の高さ（信号 4 本、続けて 20 本まで足して）

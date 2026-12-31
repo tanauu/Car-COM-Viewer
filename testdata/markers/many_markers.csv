@@ -1,0 +1,7 @@
+﻿# VehBusLens markers,name=many.asc,size=310583,frames=4800,eth=0,duration=29.99
+id,time_s,title,comment,category,color,visible,locked,created,updated
+1,0.901000,IG ON,Ignition 0 → 1 / イグニッション ON,normal,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+2,2.001000,Acceleration Start,"Gear 0 → 1, VehSpeed rising / 加速開始",general,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+3,4.001000,Gear Change,Gear 2 → 3 / 変速,general,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+4,4.640000,High Speed,VehSpeed ≥ 100 km/h / 高速域,review,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+5,8.701000,Brake ON,Brake 0 → 1 / ブレーキ ON,warning,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z

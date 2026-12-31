@@ -1,6 +1,6 @@
 // Build a stand-alone demo with the synthetic recording. Run from the repo root.
 const fs = require('node:fs');
-const app = fs.readFileSync('Car_COM_Viewer_v2.3.html', 'utf8');
+const app = fs.readFileSync('VehBusLens_v2.4.html', 'utf8');
 const sample = fs.readFileSync('testdata/ethernet_anomaly/eth_anomaly.asc','base64');
 const startup = `<script>
 window.addEventListener("load", () => {
