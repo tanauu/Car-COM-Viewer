@@ -68,8 +68,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          if gh release view v2.4 >/dev/null 2>&1; then echo 'v2.4 exists'; exit 0; fi
           R=$GITHUB_REPOSITORY
+          APP_FILES='Car_COM_Viewer_v2.4.html app.py windows_entry.py desktop_smoke.py make_macos_app.py requirements.txt CarCOMViewer.ico CarCOMViewer.icns CarCOMViewer.png testdata docs/v2.4.md'
+          if gh release view v2.4 >/dev/null 2>&1; then
+            if git diff --quiet v2.4 "$GITHUB_SHA" -- $APP_FILES; then echo 'v2.4 is up to date'; exit 0; fi
+            # The viewer or the apps changed after the release: build it again from this commit
+            echo "v2.4 was made from $(git rev-parse --short v2.4^{commit}); rebuilding from ${GITHUB_SHA::7}"
+            git diff --stat v2.4 "$GITHUB_SHA" -- $APP_FILES
+            OLD=1
+          fi
           mkdir -p assets
           # Desktop builds: the last successful runs on v2.4, made from the same files as this commit
           for wf in windows-x64.yml macos-test.yml; do
@@ -94,4 +101,6 @@ jobs:
           # Release notes: the repository's docs/v2.4.md with links that work outside the repository
           sed "s#](\.\./#](https://github.com/$R/blob/v2.4/#g; s#](\.\./\.github#](https://github.com/$R/blob/v2.4/.github#g" docs/v2.4.md > notes.md
           ls -la assets
+          # Replace the old release only now that every new file is ready
+          if [ "${OLD:-0}" = 1 ]; then gh release delete v2.4 --cleanup-tag --yes; fi
           gh release create v2.4 --target "$GITHUB_SHA" --title 'Car COM Viewer v2.4' --notes-file notes.md assets/*
