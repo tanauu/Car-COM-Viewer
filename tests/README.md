@@ -58,6 +58,7 @@ npm test
 | 英語表示 | `i18n`（ほかのテストでも一部） |
 | 速さ（200 万フレーム） | `perf` |
 | イベントマーカー（追加・編集・削除・ロック・グラフとトレースの表示・パネル・ショートカット・作業ファイル・JSON/CSV・解析結果から・1000 件） | `markers` |
+| マーカー管理のパネルが低い画面でも下までスクロールできる（カテゴリーの名前と色・既定に戻す） | `mkpanel` |
 | ログの切り出し（範囲・出力の対象・ASC/BLF/CSV/JSON・時刻・境界・ZIP・まとめて・取り消し・開き直し） | `trim`、`markers`、`gen/blf_check.py`（python-can） |
 | 製品名 VehBusLens（題名・ヘッダー・meta・旧名が画面に残らない・旧名のマーカー JSON/CSV と古い作業ファイルを読める・新しいファイルの名前） | `rename` |
 | デスクトップ版の移行（Car COM Viewer の設定・保存領域を一度だけコピー、上書きしない、失敗したら元のまま使う） | `python tests/desktop_migration.py [旧 HTML]`（Qt のテスト用フォルダで実行。CI で Linux・Windows・macOS） |
@@ -111,6 +112,7 @@ npm test
 | `i18n` | 英語表示で日本語が残らないか（ログの中身は除く）、言語の記憶 | 上のデータ、`testdata/ethernet` |
 | `trim` | 切り出しの中身（ブラウザを使わない）：`testdata/trim/trim_mix.asc`（CAN・29bit・RTR・CAN FD 64 バイト・BRS・ESI・エラーフレーム・Ethernet が混ざったログ）と既存のログを ASC・BLF に書いて読み直し、元と同じフレーム・フラグ・順番になるか。両端を含む範囲、時刻を 0 秒から、範囲のはみ出し・重なり、FD だけ・29bit だけ・Ethernet だけ、BLF のマーカー（日本語）、ZIP（CRC）、マーカーの JSON・CSV（引用符・改行・BOM）、ログの同一性、日付 | `testdata/trim`、`testdata/graph`、`testdata/ethernet` |
 | `markers` | マーカーの画面：M キー・グラフの右クリック・ツールバー・時刻の入力で追加、入力中は M が効かない、コメントの HTML を表示しない、拡大しても位置が合う、ダブルクリックで編集、ドラッグで移動、ロック中は移動・削除できない、Shift+←/→・Enter・Esc、トレースの ⚑ とフィルターで隠れたときの知らせ、パネル（複製・検索・分類・すべて削除の確認）、JSON・CSV の出力と読み込み（別のログの警告、置き換え）、作業ファイルの保存と復元（v2.3 の作業ファイルも）、1000 件、解析結果から作る、PNG。切り出し：A–B を ASC に（プレビュー・読み直し）、フィルター＋時刻 0 の BLF（マーカーと JSON 付き）、切り出したログを開く（DB・信号・マーカーを保つ）、5 区間をマーカー名で ZIP、Esc で取り消し、英語表示 | `testdata/graph/many.*`、`testdata/workspace/many_work.json` |
+| `mkpanel` | マーカー管理のパネルで「解析結果から」「出力・読み込み」「カテゴリーの名前と色」をすべて開き、1440×900・1280×720・1366×640 の画面で最後のカテゴリーと「既定に戻す」まで届くか、一覧が 150px 以上残るか、届いた欄で名前を変えられるか | `testdata/graph/many.*`、`testdata/markers/many_markers.json` |
 | `eth` | Ethernet：コンテナあり・なしの BLF と ASC で同じ結果か、SOME/IP の信号、DoIP、タブの表示と検索、グラフへの追加、「未解読の内訳」 | `testdata/ethernet`、`gen/eth.py` |
 
 ## ファイル

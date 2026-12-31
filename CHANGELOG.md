@@ -13,6 +13,8 @@ Car COM Viewer has been renamed to **VehBusLens** — Automotive Network & Signa
   旧名の作業ファイル・マーカーをそのまま開ける。デスクトップ版は初回起動時に Car COM Viewer の設定と保存領域を一度だけコピー（元は消さない）。
 - Web page: `<meta name="application-name">`, description and Open Graph tags. Repository `tanauu/VehBusLens`, demo <https://tanauu.github.io/VehBusLens/>.
 - Tests: `tests/cases/rename.js`, `tests/desktop_migration.py` (Linux, Windows and macOS in CI); old-name marker files kept in `testdata/markers/legacy/`.
+- Fixed / 修正: the marker panel now scrolls as a whole when its sections don't fit, so "Category names and colours" and "Reset" can be reached on low screens (test `mkpanel`).
+  マーカー管理のパネルで、低い画面でも「カテゴリーの名前と色」と「既定に戻す」まで下にスクロールできるようにした。
 
 ## v2.4 — Event markers and log trimming / イベントマーカーとログの切り出し (as Car COM Viewer)
 
