@@ -31,8 +31,9 @@ def eth_from_asc(path):
     return out
 
 
-def blf_objects(path):
-    """Yield (type, timestamp_s, payload) for every object inside the containers."""
+def blf_objects(path, strict=True):
+    """Yield (type, timestamp_s, payload) for every object inside the containers.
+    strict: the file must be exactly as the viewer writes it (used for the written file)."""
     raw = open(path, 'rb').read()
     assert raw[:4] == b'LOGG', 'no LOGG signature'
     hsize = struct.unpack_from('<L', raw, 4)[0]
@@ -44,12 +45,15 @@ def blf_objects(path):
             method, usize = struct.unpack_from('<H6xL4x', raw, pos + 16)
             data = raw[pos + 32:pos + size]
             data = zlib.decompress(data) if method == 2 else data
-            assert len(data) == usize, 'container size mismatch'
+            assert len(data) == usize or not strict, 'container size mismatch'
             inner += data
         pos += size + size % 4
     p = 0
     while p + 32 <= len(inner):
         sig, hs, hv, size, typ = struct.unpack_from('<4sHHLL', inner, p)
+        if sig != b'LOBJ' and not strict:
+            p += 1
+            continue
         assert sig == b'LOBJ', f'bad inner object at {p}'
         flags, _, _, ts = struct.unpack_from('<LHHQ', inner, p + 16)
         yield typ, ts * (1e-5 if flags == 1 else 1e-9), bytes(inner[p + hs:p + size])
@@ -100,12 +104,15 @@ def main():
                 print('  first difference\n   source ', x, '\n   written', y)
                 break
 
+    def eth_ex(ts, pl):
+        ch, = struct.unpack_from('<H', pl, 4)
+        dr, ln = struct.unpack_from('<HH', pl, 20)
+        return (round(ts, 6), ch, dr == 1, pl[32:32 + ln].hex().upper())
+
     eth, marks = [], []
     for typ, ts, pl in blf_objects(out):
         if typ == 120:
-            ch, = struct.unpack_from('<H', pl, 4)
-            dr, ln = struct.unpack_from('<HH', pl, 20)
-            eth.append((round(ts, 6), ch, dr == 1, pl[32:32 + ln].hex().upper()))
+            eth.append(eth_ex(ts, pl))
         elif typ == 96:
             gl, nl, cl = struct.unpack_from('<LLL', pl, 16)
             s = pl[40:]
@@ -116,7 +123,20 @@ def main():
         print(f'Ethernet frames: source {len(se)}, written {len(eth)}, differences {ebad}')
         bad += ebad
     else:
-        print(f'Ethernet frames written: {len(eth)} (source is BLF: compared by the viewer test)')
+        src_types = {}
+        se = []
+        for typ, ts, pl in blf_objects(src, strict=False):
+            src_types[typ] = src_types.get(typ, 0) + 1
+            if typ == 120 and inr(ts):
+                t, c, d, h = eth_ex(ts, pl)
+                se.append((round(t - off, 6), c, d, h))
+        other = {k: v for k, v in src_types.items() if k in (71, 72, 103, 113)}  # other Ethernet object types
+        if other:
+            print(f'Ethernet frames written: {len(eth)} (source has other Ethernet objects {other}: not compared here)')
+        else:
+            ebad = sum(1 for x, y in zip(se, eth) if x != y) + abs(len(se) - len(eth))
+            print(f'Ethernet frames: source {len(se)}, written {len(eth)}, differences {ebad}')
+            bad += ebad
     print(f'markers: {len(marks)}' + ''.join(f'\n  {t:.6f} {n!r} {c!r}' for t, n, c in marks[:20]))
     sys.exit(1 if bad else 0)
 

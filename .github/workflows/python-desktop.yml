@@ -55,3 +55,7 @@ jobs:
           python tests/gen/blf_check.py testdata/anomaly/anomaly.asc out/anomaly.blf
           node tests/gen/blf_export.js testdata/ethernet/eth.blf out/eth.blf
           python tests/gen/blf_check.py testdata/ethernet/eth.blf out/eth.blf
+          node tests/gen/blf_export.js testdata/ethernet/eth.asc out/eth_asc.blf
+          python tests/gen/blf_check.py testdata/ethernet/eth.asc out/eth_asc.blf
+          node tests/gen/blf_export.js testdata/ethernet_anomaly/eth_anomaly.blf out/eth_anomaly.blf
+          python tests/gen/blf_check.py testdata/ethernet_anomaly/eth_anomaly.blf out/eth_anomaly.blf
