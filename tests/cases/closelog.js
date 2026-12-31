@@ -25,6 +25,8 @@ module.exports = async t => {
   await loadDb(p, TD('graph', 'many.dbc'));
   await loadLog(p, TD('graph', 'many.asc'));
   await p.fill('#fId', '200,210'); await p.press('#fId', 'Enter');
+  // フィルタが効くまで待つ（以前はタイミング次第で、効く前の件数を記録していた）
+  await p.waitForFunction(() => /^3,300 \//.test(document.querySelector('#fCount').textContent.trim()));
   await p.click('nav button[data-t=graph]');
   await addSignal(p, 'Powertrain', 'VehSpeed'); await addSignal(p, 'Body', 'Gear');
   t.log('title of ×:', await p.getAttribute('#bClose', 'title'));
