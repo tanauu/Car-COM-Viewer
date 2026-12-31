@@ -63,4 +63,6 @@ jobs:
             sleep 1
           done
           cat "$RUNNER_TEMP/viewer.out" "$RUNNER_TEMP/viewer.err"
+          echo '--- launcher.log'; cat "$HOME/Library/Logs/Car COM Viewer/launcher.log" || true
+          echo '--- processes'; ps -axo pid,etime,command | grep -i -E 'CarCOMViewer|uv |python|QtWebEngine|osascript' | grep -v grep || true
           exit 1

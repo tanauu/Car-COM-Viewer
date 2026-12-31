@@ -35,8 +35,13 @@ if [[ "$1" == "--check-paths" ]]; then
   [[ -f app.py && -f requirements.txt && -f Car_COM_Viewer_v2.3.html ]]
   exit $?
 fi
+# Keep a launch log: Finder shows nothing when start-up fails.
+LOG_DIR="$HOME/Library/Logs/Car COM Viewer"
+mkdir -p "$LOG_DIR" && exec >>"$LOG_DIR/launcher.log" 2>&1
+echo "== $(date '+%Y-%m-%d %H:%M:%S') ${0:A}"
+echo "uv: $(command -v uv) $(uv --version 2>&1)"
 uv run --no-project --python 3.12 --with-requirements requirements.txt app.py || {
-  /usr/bin/osascript -e 'display alert "Car COM Viewer" message "起動できませんでした。Python 3.12 と uv の環境を確認してください。"'
+  /usr/bin/osascript -e 'display alert "Car COM Viewer" message "起動できませんでした。Python 3.12 と uv の環境を確認してください。記録: ~/Library/Logs/Car COM Viewer/launcher.log"'
   exit 1
 }
 ''')
