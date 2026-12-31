@@ -35,15 +35,32 @@ jobs:
           python make_macos_app.py "Car COM Viewer.app"
           plutil -lint "Car COM Viewer.app/Contents/Info.plist"
           "Car COM Viewer.app/Contents/MacOS/CarCOMViewer" --check-paths
-          open -n "$PWD/Car COM Viewer.app"
-          for i in {1..30}; do
-            if pgrep -f 'QtWebEngineProcess.*renderer' >/dev/null && pgrep -f '[Pp]ython.*app[.]py' >/dev/null; then
-              sleep 3
-              pgrep -f 'QtWebEngineProcess.*renderer'
-              pgrep -f '[Pp]ython.*app[.]py'
-              echo 'Viewer and Qt renderer running'
+          # Instrument this temporary CI copy only. Check rendered content and
+          # Qt's actual application icon instead of matching process names.
+          python - <<'PY'
+          from pathlib import Path
+          f = Path("Car COM Viewer.app/Contents/Resources/app.py")
+          src = f.read_text()
+          check = """
+              def verify_loaded(ok):
+                  assert ok and not app.windowIcon().pixmap(32, 32).isNull()
+                  def verify_header(width):
+                      if width == 64:
+                          VIEWER.with_name("launch-ok").write_text("ready")
+                          app.quit()
+                  window.web.page().runJavaScript("document.querySelector('header h1 img').naturalWidth", verify_header)
+              window.web.page().loadFinished.connect(verify_loaded)
+          """
+          assert src.count("    window.show()") == 1
+          f.write_text(src.replace("    window.show()", check + "    window.show()"))
+          PY
+          open -n --stdout "$RUNNER_TEMP/viewer.out" --stderr "$RUNNER_TEMP/viewer.err" "$PWD/Car COM Viewer.app"
+          for i in {1..90}; do
+            if test -f "Car COM Viewer.app/Contents/Resources/launch-ok"; then
+              echo 'Viewer loaded the bundled icon and HTML header'
               exit 0
             fi
             sleep 1
           done
+          cat "$RUNNER_TEMP/viewer.out" "$RUNNER_TEMP/viewer.err"
           exit 1
