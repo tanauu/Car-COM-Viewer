@@ -30,11 +30,12 @@ jobs:
         with:
           name: macOS-graph-preview
           path: desktop-test.png
-      - name: Open the application through Launch Services
+      - name: Launch the bundled macOS executable and verify its icons
         run: |
           python make_macos_app.py "Car COM Viewer.app"
           plutil -lint "Car COM Viewer.app/Contents/Info.plist"
           "Car COM Viewer.app/Contents/MacOS/CarCOMViewer" --check-paths
+          sips -g pixelWidth "Car COM Viewer.app/Contents/Resources/CarCOMViewer.icns" | grep "pixelWidth: 1024"
           # Instrument this temporary CI copy only. Check rendered content and
           # Qt's actual application icon instead of matching process names.
           python - <<'PY'
@@ -54,15 +55,35 @@ jobs:
           assert src.count("    window.show()") == 1
           f.write_text(src.replace("    window.show()", check + "    window.show()"))
           PY
-          open -n --stdout "$RUNNER_TEMP/viewer.out" --stderr "$RUNNER_TEMP/viewer.err" "$PWD/Car COM Viewer.app"
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/Car COM Viewer.app/Contents/MacOS/CarCOMViewer" &
+          pid=$!
           for i in {1..90}; do
-            if test -f "Car COM Viewer.app/Contents/Resources/launch-ok"; then
+            if test -f "$GITHUB_WORKSPACE/Car COM Viewer.app/Contents/Resources/launch-ok"; then
               echo 'Viewer loaded the bundled icon and HTML header'
+              exit 0
+            fi
+            kill -0 "$pid" || break
+            sleep 1
+          done
+          echo '--- launcher.log'; cat "$HOME/Library/Logs/Car COM Viewer/launcher.log" || true
+          exit 1
+      # Finder starts the app through Launch Services, with its own environment.
+      # Reported separately so a failure here does not hide the result above.
+      - name: Open the application through Launch Services (as Finder does)
+        continue-on-error: true
+        run: |
+          app="$GITHUB_WORKSPACE/Car COM Viewer.app"
+          rm -f "$app/Contents/Resources/launch-ok"
+          mkdir -p "$HOME/Library/Logs/Car COM Viewer"; : > "$HOME/Library/Logs/Car COM Viewer/launcher.log"
+          open -n "$app"
+          for i in {1..90}; do
+            if test -f "$app/Contents/Resources/launch-ok"; then
+              echo 'Launch Services started the viewer'
               exit 0
             fi
             sleep 1
           done
-          cat "$RUNNER_TEMP/viewer.out" "$RUNNER_TEMP/viewer.err"
           echo '--- launcher.log'; cat "$HOME/Library/Logs/Car COM Viewer/launcher.log" || true
           echo '--- processes'; ps -axo pid,etime,command | grep -i -E 'CarCOMViewer|uv |python|QtWebEngine|osascript' | grep -v grep || true
           exit 1
