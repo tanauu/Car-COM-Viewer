@@ -1,0 +1,158 @@
+name: Publish VehBusLens v2.4
+# Publishes the renamed demo to GitHub Pages and ADDS the VehBusLens files to the existing
+# v2.4 release. Nothing is ever deleted or replaced: the tag v2.4, the release and its files
+# with the former name (Car COM Viewer) stay as they are. Only the title and the notes are
+# edited; the notes name the commit the new files were built from.
+# The desktop ZIPs come from the last successful Windows and macOS runs on this branch, and
+# only if they were built from the same viewer and app files as this commit.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/rename-vehbuslens]
+    paths: ['.github/workflows/publish-vehbuslens.yml']
+permissions:
+  contents: read
+concurrency: publish-vehbuslens-v2-4
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          node scripts/drive-demo.cjs
+          node scripts/drive-check.cjs
+          grep -q '<title>VehBusLens v2.4</title>' _site/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-vehbuslens-v2.4
+          path: _site/
+  pages:
+    needs: demo
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-vehbuslens-v2.4
+          path: built
+      - run: |
+          cp built/index.html built/*.png built/drive.asc built/many.dbc built/eth.arxml .
+          git add index.html *-en.png *-ja.png drive.asc many.dbc eth.arxml
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'VehBusLens v2.4 demo (renamed from Car COM Viewer)'
+          git push origin HEAD:gh-pages
+  release:
+    needs: pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-vehbuslens-v2.4
+          path: built
+      - name: Add the VehBusLens files to the v2.4 release (no deletion)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          R=$GITHUB_REPOSITORY
+          BRANCH=${GITHUB_REF_NAME}
+          gh release view v2.4 -R "$R" --json tagName >/dev/null || { echo '::error::release v2.4 not found; this workflow only adds files to it'; exit 1; }
+          # What must not change: the tag and every file already in the release
+          TAG_SHA=$(git rev-parse 'v2.4^{commit}')
+          TAG_REF=$(gh api "repos/$R/git/ref/tags/v2.4" --jq .object.sha)
+          gh api "repos/$R/releases/tags/v2.4" --jq '.assets[] | "\(.name) \(.digest)"' | sort > before.txt
+          echo "tag v2.4 -> $TAG_SHA"; cat before.txt
+          APP='VehBusLens_v2.4.html app.py windows_entry.py desktop_smoke.py make_macos_app.py requirements.txt windows_version.txt VehBusLens.ico VehBusLens.icns VehBusLens.png LICENSE DESKTOP.md testdata/graph testdata/ethernet'
+          mkdir -p assets
+          for wf in windows-x64.yml macos-test.yml; do
+            if [ "$wf" = windows-x64.yml ]; then
+              read -r id sha < <(gh api "repos/$R/actions/workflows/$wf/runs?branch=$BRANCH&status=success&per_page=1" --jq '.workflow_runs[0] | "\(.id) \(.head_sha)"')
+            else
+              # The newest run whose Intel job passed (it makes the ZIP). The Apple Silicon job may
+              # have found no runner ("cancelled"); if it ran and failed, nothing is published.
+              id=; sha=
+              while read -r rid rsha; do
+                intel=$(gh api "repos/$R/actions/runs/$rid/jobs" --jq '.jobs[] | select(.name == "mac (macos-15-intel)") | .conclusion')
+                arm=$(gh api "repos/$R/actions/runs/$rid/jobs" --jq '.jobs[] | select(.name == "mac (macos-15)") | .conclusion')
+                echo "macOS run $rid at ${rsha::7}: intel=$intel arm64=$arm"
+                if [ "$intel" = success ]; then
+                  [ "$arm" = failure ] && { echo "::error::the Apple Silicon job failed in run $rid"; exit 1; }
+                  id=$rid; sha=$rsha; MAC_ARM=$arm; break
+                fi
+              done < <(gh api "repos/$R/actions/workflows/$wf/runs?branch=$BRANCH&status=completed&per_page=10" --jq '.workflow_runs[] | "\(.id) \(.head_sha)"')
+              [ -n "$id" ] || { echo "::error::no macOS run with a passing Intel job"; exit 1; }
+            fi
+            echo "$wf: run $id at $sha"
+            git diff --quiet "$sha" "$GITHUB_SHA" -- $APP \
+              || { echo "::error::$wf was built from other files; run it again on $BRANCH first"; exit 1; }
+            echo "$wf $id $sha" >> builds.txt
+            if [ "$wf" = windows-x64.yml ]; then
+              gh run download "$id" -R "$R" -n VehBusLens-v2.4-Windows-x64 -D win/VehBusLens
+              test -f win/VehBusLens/VehBusLens.exe && test -d win/VehBusLens/_internal && test -f win/VehBusLens/LICENSE && test -f win/VehBusLens/DESKTOP.md && test -d win/VehBusLens/licenses
+              (cd win && zip -qr ../assets/VehBusLens-v2.4-Windows-x64.zip VehBusLens)
+            else
+              gh run download "$id" -R "$R" -n VehBusLens-v2.4-macOS -D mac
+              unzip -l mac/VehBusLens-v2.4-macOS.zip | grep -q 'VehBusLens.app/Contents/MacOS/VehBusLens'
+              cp mac/VehBusLens-v2.4-macOS.zip assets/
+            fi
+          done
+          cp VehBusLens_v2.4.html assets/
+          cp built/index.html assets/VehBusLens_v2.4_demo.html
+          zip -qr assets/VehBusLens-v2.4-SampleData.zip testdata/markers testdata/trim testdata/graph testdata/workspace/many_work.json testdata/ethernet/eth.arxml testdata/ethernet/eth.asc testdata/ethernet/eth.blf
+          (cd built && zip -q ../assets/VehBusLens-v2.4-SampleData.zip drive.asc)
+          ls -la assets
+          # Upload only files whose names are new. An existing file is never replaced:
+          # the same content is skipped, other content stops the job.
+          for f in assets/*; do
+            n=$(basename "$f"); d="sha256:$(sha256sum "$f" | cut -d' ' -f1)"
+            old=$(awk -v n="$n" '$1==n {print $2}' before.txt)
+            if [ -z "$old" ]; then gh release upload v2.4 -R "$R" "$f"; echo "added $n"
+            elif [ "$old" = "$d" ]; then echo "already there: $n"
+            else echo "::error::$n is already in the release with other content; not replacing it"; exit 1; fi
+          done
+          # Release notes: docs/v2.4.md with links to this commit, and where the new files come from
+          sed "s#](\.\./#](https://github.com/$R/blob/$GITHUB_SHA/#g" docs/v2.4.md > notes.md
+          {
+            echo
+            echo '## Build / ビルド元'
+            echo
+            echo "The VehBusLens files were built from commit [\`${GITHUB_SHA::7}\`](https://github.com/$R/commit/$GITHUB_SHA) on branch \`$BRANCH\`, a different source from the tag \`v2.4\` ([\`${TAG_SHA::7}\`](https://github.com/$R/commit/$TAG_SHA), the first v2.4 build named Car COM Viewer). The rename changes names only; the analysis code is the same."
+            echo
+            echo "VehBusLens のファイルはブランチ \`$BRANCH\` のコミット [\`${GITHUB_SHA::7}\`](https://github.com/$R/commit/$GITHUB_SHA) から作りました。タグ \`v2.4\`（[\`${TAG_SHA::7}\`](https://github.com/$R/commit/$TAG_SHA)、Car COM Viewer の名前で作った最初のビルド）とは別のソースです。変えたのは名前だけで、解析のコードは同じです。"
+            echo
+            while read -r wf id sha; do echo "- $wf: [run $id](https://github.com/$R/actions/runs/$id) at \`${sha::7}\`"; done < builds.txt
+            [ "${MAC_ARM:-}" = success ] || echo "- macOS: the ZIP comes from the Intel runner (macos-15-intel); the Apple Silicon job had no runner (${MAC_ARM:-not run}). The ZIP has no machine code of its own."
+          } >> notes.md
+          gh release edit v2.4 -R "$R" --title 'VehBusLens v2.4 — Automotive Network & Signal Analyzer' --notes-file notes.md
+          # Check that nothing was lost: same tag, every earlier file still there and unchanged
+          gh api "repos/$R/releases/tags/v2.4" --jq '.assets[] | "\(.name) \(.digest)"' | sort > after.txt
+          test "$(gh api "repos/$R/git/ref/tags/v2.4" --jq .object.sha)" = "$TAG_REF" || { echo '::error::tag v2.4 moved'; exit 1; }
+          comm -23 before.txt after.txt > lost.txt
+          if [ -s lost.txt ]; then echo '::error::files changed or missing:'; cat lost.txt; exit 1; fi
+          echo '--- release files now'; cat after.txt
+      - name: Download without signing in
+        run: |
+          set -eu
+          for n in VehBusLens_v2.4.html VehBusLens-v2.4-Windows-x64.zip VehBusLens-v2.4-macOS.zip VehBusLens-v2.4-SampleData.zip Car_COM_Viewer_v2.4.html; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.4/$n")
+            echo "$n: HTTP $code"; test "$code" = 200
+          done
