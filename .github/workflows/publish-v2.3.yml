@@ -9,7 +9,7 @@ permissions:
 concurrency: publish-viewer-v2-3
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -20,20 +20,17 @@ jobs:
           node-version: 22
       - run: |
           npm install --no-save --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium
+          google-chrome --version
           node scripts/build-demo.cjs
-          node scripts/screenshots.cjs
+          USE_CHROME=1 node scripts/screenshots.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
           path: docs/screenshots/*.png
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
   release:
     if: github.ref == 'refs/heads/canalizer'
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -52,16 +49,3 @@ jobs:
           node scripts/build-demo.cjs
           cp _site/index.html Car_COM_Viewer_demo.html
           gh release create v2.3 --target "$GITHUB_SHA" --title 'Car COM Viewer v2.3' --notes-file docs/v2.3.md Car_COM_Viewer_v2.3.html Car_COM_Viewer_demo.html LICENSE testdata/ethernet_anomaly/eth_anomaly.asc images/*.png
-  pages:
-    if: github.ref == 'refs/heads/canalizer'
-    needs: verify
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment

@@ -3,7 +3,7 @@ const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.USE_CHROME ? {channel:'chrome'} : {});
   try {
     fs.mkdirSync('docs/screenshots',{recursive:true});
     for (const lang of ['en','ja']) {
