@@ -1,5 +1,7 @@
-# Car COM Viewer · CAN demo
+# Car COM Viewer · Interactive CAN demo
 
-[Open the graph and trace demo](https://tanauu.github.io/Car-COM-Viewer/) · [English](https://github.com/tanauu/Car-COM-Viewer) · [日本語](https://github.com/tanauu/Car-COM-Viewer/blob/canalizer/README.ja.md)
+[Graph](https://tanauu.github.io/Car-COM-Viewer/) · [Trace](https://tanauu.github.io/Car-COM-Viewer/?view=trace) · [Filter](https://tanauu.github.io/Car-COM-Viewer/?view=filter) · [Custom decoding](https://tanauu.github.io/Car-COM-Viewer/?view=custom)
 
-The page opens the synthetic many.asc recording with many.dbc. Select **Show this time in trace** to inspect CAN ID 0x200 at 12.500 s. The downloadable application is available on the [releases page](https://github.com/tanauu/Car-COM-Viewer/releases).
+The demo loads 5,712 CAN/CAN FD frames and 157 Ethernet frames from a synthetic recording. Use the [English](https://github.com/tanauu/Car-COM-Viewer) or [Japanese](https://github.com/tanauu/Car-COM-Viewer/blob/canalizer/README.ja.md) walkthrough. For local use, download [drive.asc](drive.asc), [many.dbc](many.dbc) and [eth.arxml](eth.arxml).
+
+Generated with `node scripts/drive-demo.cjs` on the canalizer branch. [MIT](LICENSE).
