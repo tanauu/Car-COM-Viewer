@@ -68,10 +68,9 @@ jobs:
           done
           echo '--- launcher.log'; cat "$HOME/Library/Logs/Car COM Viewer/launcher.log" || true
           exit 1
-      # Finder starts the app through Launch Services, with its own environment.
-      # Reported separately so a failure here does not hide the result above.
+      # Finder starts the app through Launch Services, with its own environment
+      # (this is where it used to run under Rosetta and never finish loading).
       - name: Open the application through Launch Services (as Finder does)
-        continue-on-error: true
         run: |
           app="$GITHUB_WORKSPACE/Car COM Viewer.app"
           rm -f "$app/Contents/Resources/launch-ok"
@@ -83,6 +82,7 @@ jobs:
           f = Path(sys.argv[1])
           f.write_text("import faulthandler; faulthandler.dump_traceback_later(45)\n" + f.read_text())
           PY
+          plutil -extract LSRequiresNativeExecution raw "$app/Contents/Info.plist" | grep true
           open -n "$app"
           for i in {1..90}; do
             if test -f "$app/Contents/Resources/launch-ok"; then
