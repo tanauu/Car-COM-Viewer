@@ -4,6 +4,12 @@
 
 Inspect CAN and Automotive Ethernet recordings in a desktop browser. Open a Vector BLF or ASC file, plot signals from DBC or AUTOSAR ARXML, and follow a diagnostic timeout back to its frame. No installation or CAN interface is required.
 
+**[Try the live demo](https://tanauu.github.io/Car-COM-Viewer/)** · [Download v2.3](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_v2.3.html) · [Offline demo](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_demo.html)
+
+The demo opens a synthetic log. The Anomalies badge counts 18 errors and warnings. The table also includes one informational row.
+
+![Anomalies and DoIP refusal details](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/anomalies-en.png)
+
 ## Start with a recording
 
 1. [Download the v2.3 HTML file](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/Car_COM_Viewer_v2.3.html) and open the saved file in Chrome or Edge. Use the flag button to switch from Japanese to English.
@@ -23,6 +29,13 @@ Use the [synthetic ASC](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/
 | 3.601 s | DoIP `1001→0E80` | Select **Show in the Ethernet tab** to inspect NACK 06 (target unreachable). |
 
 Change **SOME/IP wait** to 2 seconds. The row for `1234.0004` disappears and 18 rows remain. The two unanswered requests for `1234.0002` still share one row. Reset the wait to 1 second when finished. [Fixture details](testdata/ethernet_anomaly/README.md) · [Expected results](tests/expected/ethanom.txt)
+
+<details>
+<summary>Inspect the original frame in the Ethernet tab</summary>
+
+![Ethernet frame details](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/ethernet-en.png)
+
+</details>
 
 ## Format and protocol coverage
 

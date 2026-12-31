@@ -4,6 +4,12 @@
 
 CANと車載Ethernetの記録をブラウザで解析できます。BLF・ASCのトレース表示、DBC・AUTOSAR ARXMLを使った波形表示、診断応答の確認に対応しています。インストールやCANインターフェースは不要です。
 
+**[ブラウザでデモを試す](https://tanauu.github.io/Car-COM-Viewer/)** · [通常版をダウンロード](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_v2.3.html) · [オフラインデモ](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_demo.html)
+
+デモは架空の通信ログを自動で開きます。「異常検出」タブの数字は情報を除いた18行、一覧は情報を含む19行です。
+
+![異常検出の一覧とDoIPの拒否応答の詳細](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/anomalies-ja.png)
+
 ## ログを開く
 
 1. [v2.3のHTMLをダウンロード](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/Car_COM_Viewer_v2.3.html)し、保存したファイルをPCのChromeまたはEdgeで開きます。国旗ボタンで日本語と英語を切り替えられます。
@@ -25,6 +31,13 @@ CANと車載Ethernetの記録をブラウザで解析できます。BLF・ASCの
 「SOME/IP 応答待ち」を2秒にすると、`1234.0004` の警告が消えて計18行になります。応答が遅れた例です。一方、`1234.0002` の未応答2件は1行にまとまって残ります。設定は保存されるので確認後に1秒へ戻してください。
 
 [サンプルの構成](testdata/ethernet_anomaly/README.md) · [期待結果](tests/expected/ethanom.txt)
+
+<details>
+<summary>Ethernetタブで元フレームを確認する画面</summary>
+
+![Ethernetのフレーム詳細](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/ethernet-ja.png)
+
+</details>
 
 ## 対応形式・プロトコル
 
