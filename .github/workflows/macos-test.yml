@@ -8,8 +8,17 @@ permissions:
   contents: read
 jobs:
   mac:
-    runs-on: macos-15
-    timeout-minutes: 10
+    # Apple Silicon (macos-15) checks the start without Rosetta. GitHub's arm64 macOS runners
+    # are sometimes not available at all ("not acquired by a runner"), so that leg may fail
+    # without failing the run; the Intel leg (macos-15-intel) always runs and makes the ZIP.
+    # The ZIP is the same on both: a zsh launcher, Python files, the HTML and the icons.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.runner == 'macos-15' }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +42,7 @@ jobs:
           uv run --no-project --python 3.12 --with-requirements requirements.txt tests/desktop_migration.py "$RUNNER_TEMP/old_viewer.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: macOS-graph-preview
+          name: macOS-graph-preview-${{ matrix.runner }}
           path: desktop-test.png
       - name: Launch the bundled macOS executable and verify its icons
         run: |
@@ -116,12 +125,14 @@ jobs:
           exit 1
       # A clean copy of the app (the steps above changed the tested one) for download
       - name: Package the macOS app
+        if: matrix.runner == 'macos-15-intel'
         run: |
           python make_macos_app.py "dist/VehBusLens.app"
           cp LICENSE DESKTOP.md dist/
           cd dist && ditto -c -k --sequesterRsrc --keepParent "VehBusLens.app" ../VehBusLens-v2.4-macOS.zip
           cd .. && zip -j VehBusLens-v2.4-macOS.zip dist/LICENSE dist/DESKTOP.md
       - uses: actions/upload-artifact@v4
+        if: matrix.runner == 'macos-15-intel'
         with:
           name: VehBusLens-v2.4-macOS
           path: VehBusLens-v2.4-macOS.zip
