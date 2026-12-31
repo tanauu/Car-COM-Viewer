@@ -8,7 +8,7 @@ source = Path(__file__).resolve().parent
 target = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else source / "CarCOMViewer.app"
 if sys.platform != 'darwin' or target.suffix != '.app' or target.exists():
     raise SystemExit('Choose a new .app path on macOS')
-files = ['app.py','Car_COM_Viewer_v2.3.html','requirements.txt']
+files = ['app.py','Car_COM_Viewer_v2.3.html','requirements.txt','CarCOMViewer.icns','CarCOMViewer.png']
 if not all((source / name).is_file() for name in files):
     raise SystemExit('Run from the extracted python-desktop project')
 contents = target / 'Contents'
@@ -19,7 +19,7 @@ for name in files + ['LICENSE']:
 with (contents/'Info.plist').open('wb') as f:
     plistlib.dump(dict(CFBundleExecutable='CarCOMViewer', CFBundleName='Car COM Viewer',
         CFBundleDisplayName='Car COM Viewer', CFBundleIdentifier='io.github.tanauu.carcomviewer',
-        CFBundlePackageType='APPL', CFBundleVersion='1', CFBundleShortVersionString='2.3',
+        CFBundlePackageType='APPL', CFBundleVersion='2', CFBundleIconFile='CarCOMViewer.icns', CFBundleShortVersionString='2.3',
         NSHighResolutionCapable=True),f)
 exe = contents/'MacOS'/'CarCOMViewer'
 exe.parent.mkdir()

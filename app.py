@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, QUrl
-from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtGui import QAction, QIcon, QKeySequence
 from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox
 from PySide6.QtWebEngineCore import (
     QWebEngineDownloadRequest, QWebEnginePage, QWebEngineProfile, QWebEngineSettings,
@@ -98,7 +98,11 @@ class ViewerWindow(QMainWindow):
 
 
 def main():
+    if sys.platform == "win32":
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("tanauu.CarCOMViewer")
     app = QApplication(sys.argv)
+    app.setWindowIcon(QIcon(str(VIEWER.with_name("CarCOMViewer.png"))))
     app.setOrganizationName("tanauu")
     app.setApplicationName("Car COM Viewer")
     if not VIEWER.is_file():
