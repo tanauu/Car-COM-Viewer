@@ -1,8 +1,8 @@
 name: Python desktop smoke test
 on:
   push:
-    branches: [python-desktop]
-    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'Car_COM_Viewer_v2.4.html']
+    branches: [python-desktop, v2.4]
+    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'Car_COM_Viewer_v2.4.html', 'tests/**', 'testdata/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,3 +26,32 @@ jobs:
         with:
           name: desktop-preview
           path: desktop-test.png
+  # BLF files written by "Trim log", read back by an independent BLF reader (python-can)
+  blf-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install "python-can==4.*"
+      - name: Write and check BLF files
+        run: |
+          set -e
+          mkdir -p out
+          node tests/gen/blf_export.js testdata/trim/trim_mix.asc out/full.blf
+          python tests/gen/blf_check.py testdata/trim/trim_mix.asc out/full.blf
+          node tests/gen/blf_export.js testdata/trim/trim_mix.asc out/part.blf 1 2.5 --reset --marker "1.5:IG ON:イグニッション ON"
+          python tests/gen/blf_check.py testdata/trim/trim_mix.asc out/part.blf --range 1 2.5 --offset 1
+          node tests/gen/blf_export.js testdata/graph/many.asc out/many.blf
+          python tests/gen/blf_check.py testdata/graph/many.asc out/many.blf
+          node tests/gen/blf_export.js testdata/anomaly/anomaly.asc out/anomaly.blf
+          python tests/gen/blf_check.py testdata/anomaly/anomaly.asc out/anomaly.blf
+          node tests/gen/blf_export.js testdata/ethernet/eth.blf out/eth.blf
+          python tests/gen/blf_check.py testdata/ethernet/eth.blf out/eth.blf

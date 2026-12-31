@@ -1,0 +1,61 @@
+4,800 件を N 秒で読込
+strip before markers: none
+graph menu: ["ここにマーカーを追加（14.855678 s）","カーソル A の位置にマーカーを追加","カーソル B の位置にマーカーを追加","この時刻の前後を切り出し…","カーソル A–B を切り出し…","表示範囲を切り出し…"]
+M in input opens editor: false
+markers: #1 2.000000 "IG ON" normal | #3 4.500000 "<img src=x onerror=window.__x=1>" review | #2 8.000000 "Brake ON" warning | #4 12.250000 "CAN Timeout" error locked
+strip: block xss: 0
+fit: IG ON@ok <img src@ok Brake ON@ok CAN Time@ok rows=0010
+zoom 4-5 s: <img src@ok rows=0
+zoom 1.9-2.1 s: IG ON@ok rows=0
+drag locked: 「CAN Timeout」はロック中です（ロックを外すと変更できます）
+delete locked: 「CAN Timeout」はロック中です（ロックを外すと変更できます）
+drag Brake ON moved later: true
+next/prev: <img src=x o → Brake ON → CAN Timeout → CAN Timeout → Brake ON | last toast: これより後のマーカーはありません
+Enter opens editor: true
+Esc closes: true
+trace row: 2.000000 flag=⚑ title="⚑ IG ON (edited) (2.000000 s, 正常)"
+filtered: このマーカーのフレームはフィルターで非表示です（近くの行を選びました）
+  row: 2.001000 flag=⚐ title="⚑ IG ON (edited) (2.000000 s, 正常) ※このマーカーのフレームはフィルターで非表示"
+trace menu: ["この行にマーカーを追加（1.842000 s）","表示中の 4,800 行をマーカーに…","この行の前後を切り出し…","ログ切り出し…","マーカー管理を開く","この時刻をグラフで"]
+after trace add: #5 1.842000 "行のマーカー" other | #1 2.000000 "IG ON (edited)" normal | #3 4.500000 "<img src=x onerror=window.__x=1>" review | #2 8.000000 "Brake ON" warning | #4 12.250000 "CAN Timeout" error locked
+panel rows: 1 1.842000 行のマーカー 📈☰✎⧉✂🗑 | 2 2.000000 IG ON (edited) イグニッション ON 📈☰✎⧉✂🗑 | 3 4.500000 <img src=x onerror=window.__x=1> <b>"太字"</b> & 記号 📈☰✎⧉✂🗑 | 4 8.000000 Brake ON 📈☰✎⧉✂🗑 | 5 12.250000 🔒 CAN Timeout 📈☰✎⧉✂🗑
+search コピー: 1
+confirm: マーカーの削除 6 件のマーカーを削除します。元に戻せません。 ロック中の 1 件は残します。 キャンセル 削除する
+after cancel: 6
+filter error: 1
+export json: many_markers.json
+export csv: many_markers.csv
+json: markers 1 {"name":"many.asc","size":310583,"frames":4800,"eth":0,"duration":29.99} 1.842 行のマーカー other / 2 IG ON (edited) normal / 4.5 <img src=x onerror=window.__x=1> review / 8 Brake ON warning / 12.25 CAN Timeout error
+csv lines: 8 "id,time_s,title,comment,category,color,visible,locked,created,updated"
+work file mk: 5 {"name":"many.asc","size":310583,"frames":4800,"eth":0,"duration":29.99}
+マーカー 5 件 / 作業を復元（グラフの信号 1 件）
+restored: #5 1.842000 "行のマーカー" other | #1 2.000000 "IG ON (edited)" normal | #3 4.500000 "<img src=x onerror=window.__x=1>" review | #2 8.000000 "Brake ON" warning | #4 12.250000 "CAN Timeout" error locked
+作業を復元（グラフの信号 6 件）
+after old work file: 5 markers
+import dialog: マーカーの読み込み other.csv から 1 件（読めない行 1 件は飛ばします） 別のログのマーカーです。 ログ マーカーの元 other.blf · 0.0 MB · 10 件 · 1.000 s 開いているログ many.asc · 0.3 MB · 4,800 件 · 29.990 s 時刻がずれていることがあります。 キャンセル 今のマーカーと置き換える 今のマーカーに追加
+import: マーカー 1 件を読み込みました | #7 1.500000 "他のログ" warning
+same log dialog has warning: false
+replaced: #5 1.842000 "行のマーカー" other | #1 2.000000 "IG ON (edited)" normal | #3 4.500000 "<img src=x onerror=window.__x=1>" review | #2 8.000000 "Brake ON" warning | #4 12.250000 "CAN Timeout" error locked
+1000 markers: {"n":1005,"add":true,"draw20":true,"trace":true,"rows":true}
+from cond: マーカーをまとめて追加 信号の条件の成立区間から 1 件のマーカーを作ります。 例: 条件 1 (2.060000 s) キャンセル 1 件を追加 | added 1
+from anom: no dialog: 異常検出の結果がありません
+from trace: マーカーをまとめて追加 トレースの表示中の行から 116 件のマーカーを作ります。 例: 210 Body (2.101000 s) キャンセル 116 件を追加 | added 116
+png markers=true: height 667
+png markers=false: height 637
+preview: 元のログの記録時間 29.990 s (0.500000–30.490000 s) | 切り出す時間 2.000 s | 元のフレーム数 4,800 | 出力するフレーム数 321 | CAN ID の数 3 | チャンネル CAN 1 | 推定の大きさ 22.4 KB | 対象外のフレーム なし
+warnings: -
+shading: [[2,4]]
+write asc: many_trim.asc
+  re-read: 321 frames 2.000000 - 4.000000 Sat Dec 12 10:00:00.000 am 2026
+filter+reset blf: many_trim.blf 301 frames ids 200 0.000000 - 3.000000 2026-12-12 10:00:01.000 markers [[0.842,"行のマーカー"],[1,"IG ON (edited)"]]
+side json: many_trim.markers.json 1 4 reset 1 filter 0.842 行のマーカー / 1 IG ON (edited)
+opened: many_trim.blf×形式 BLF件数 301期間 3.000 sCh 1開始 2026-12-12 10:00: | markers #5 0.842000 "行のマーカー" other | #1 1.000000 "IG ON (edited)" normal | graph VehSpeed,EngRpm,Throttle
+back to many.asc: 5 markers
+batch list: many_trim_001_行のマーカー.asc · 0.842000–2.842000 s | many_trim_002_IG_ON_(edited).asc · 1.000000–3.000000 s | many_trim_003__img_src=x_onerror=window.__x=1_.asc · 3.500000–5.500000 s | many_trim_004_Brake_ON.asc · 7.000000–9.000000 s | many_trim_005_CAN_Timeout.asc · 11.250000–13.250000 s
+zip: many_trim.zip
+  files: many_trim_001_行のマーカー.asc, many_trim_001_行のマーカー.markers.json, many_trim_002_IG_ON_(edited).asc, many_trim_002_IG_ON_(edited).markers.json, many_trim_003__img_src=x_onerror=window.__x=1_.asc, many_trim_003__img_src=x_onerror=window.__x=1_.markers.json, many_trim_004_Brake_ON.asc, many_trim_004_Brake_ON.markers.json, many_trim_005_CAN_Timeout.asc, many_trim_005_CAN_Timeout.markers.json, list.csv
+cancel: 書き出しを中止しました（元のログはそのまま） downloads 0
+en panel head: ⚑ Markers 5 ◀ ▶ ＋ Add ×
+en buttons: ＋⚑Add Marker / ⚑Markers 5 / ✂Trim Log
+en JP left: []
+page errors: none

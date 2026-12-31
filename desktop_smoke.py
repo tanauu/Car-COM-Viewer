@@ -9,12 +9,12 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile
 
-from app import ViewerWindow, VIEWER
+from app import ViewerPage, ViewerWindow, VIEWER
 
 DATA = VIEWER.parent / "testdata"
 
 
-class TestPage(QWebEnginePage):
+class TestPage(ViewerPage):
     files = []
 
     def chooseFiles(self, mode, old_files, accepted):
@@ -23,11 +23,17 @@ class TestPage(QWebEnginePage):
 
     def javaScriptConsoleMessage(self, level, message, line, source):
         print(line, message[:200], flush=True)
+        super().javaScriptConsoleMessage(level, message, line, source)
 
 
 class TestWindow(ViewerWindow):
+    opened = []
+
     def destination(self, name):
         return str(out / name)
+
+    def bridge(self, message):
+        self.opened.append(message)
 
 
 def wait_for(condition, label):
@@ -53,6 +59,7 @@ def expect(code):
 def click(selector):
     expr = "document.querySelector(" + json.dumps(selector) + ")"
     expect(expr + "?.offsetWidth")
+    js(expr + ".scrollIntoView({block:'nearest'})")
     pos = js("JSON.stringify((r=>[r.x+r.width/2,r.y+r.height/2])(" + expr + ".getBoundingClientRect()))")
     pt = QPoint(*map(int, json.loads(pos)))
     QTest.mouseClick(win.web.focusProxy(), Qt.MouseButton.LeftButton, pos=pt)
@@ -82,13 +89,24 @@ def run():
     wait_for(lambda: list(out.glob('*.csv')), "CSV download")
     csv = next(out.glob('*.csv')).read_text(encoding="utf-8-sig")
     assert len(csv.splitlines()) == 4801, len(csv.splitlines())
+    # Log trimming: the visible range of many.asc as a real BLF file, then "Open the folder"
+    click('nav [data-t=graph]')
+    click('#gTrim')
+    click('#trFmt [data-f=blf]')
+    click('#trGo')
+    wait_for(lambda: list(out.glob('*.blf')), "BLF download")
+    blf = next(out.glob('*.blf')).read_bytes()
+    assert blf[:4] == b'LOGG' and int.from_bytes(blf[32:36], 'little') == 4800, (blf[:4], blf[32:36])
+    click('#trDir')
+    wait_for(lambda: win.opened == ['open-folder'], "open-folder request")
+    click('#trCont')
     win.web.page().files = ['ethernet/eth.blf']
     click('#bOpen')
     expect("document.querySelector('#info').innerText.includes('eth.blf')")
     click('nav [data-t=eth]')
     click('#eMode [data-m=s]')
     expect("document.querySelector('#xS').innerText.includes('VehicleSpeed')")
-    print("PASS: DBC, ARXML, ASC, graph, 4800 CSV rows, BLF and SOME/IP", flush=True)
+    print("PASS: DBC, ARXML, ASC, graph, 4800 CSV rows, trimmed BLF, open folder, BLF and SOME/IP", flush=True)
 
 
 if __name__ == "__main__":

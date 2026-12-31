@@ -19,7 +19,7 @@ for name in files + ['LICENSE']:
 with (contents/'Info.plist').open('wb') as f:
     plistlib.dump(dict(CFBundleExecutable='CarCOMViewer', CFBundleName='Car COM Viewer',
         CFBundleDisplayName='Car COM Viewer', CFBundleIdentifier='io.github.tanauu.carcomviewer',
-        CFBundlePackageType='APPL', CFBundleVersion='2', CFBundleIconFile='CarCOMViewer.icns', CFBundleShortVersionString='2.3',
+        CFBundlePackageType='APPL', CFBundleVersion='2', CFBundleIconFile='CarCOMViewer.icns', CFBundleShortVersionString='2.4',
         NSHighResolutionCapable=True,
         # A script has no architecture of its own: without these, Launch Services can
         # start it under Rosetta, and Qt WebEngine then takes minutes to load.

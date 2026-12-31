@@ -1,7 +1,7 @@
 name: Windows x64 desktop
 on:
   push:
-    branches: [python-desktop]
+    branches: [python-desktop, v2.4]
     paths: ['CarCOMViewer.ico', 'CarCOMViewer.png', 'app.py', 'desktop_smoke.py', 'windows_entry.py', 'Car_COM_Viewer_v2.4.html', '.github/workflows/windows-x64.yml']
   workflow_dispatch:
 permissions:
@@ -43,7 +43,7 @@ jobs:
           Copy-Item "$env:RUNNER_TEMP/desktop-test.png" desktop-test.png
       - uses: actions/upload-artifact@v4
         with:
-          name: Car-COM-Viewer-v2.3-Windows-x64
+          name: Car-COM-Viewer-v2.4-Windows-x64
           path: dist/CarCOMViewer/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

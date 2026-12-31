@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, QUrl
-from PySide6.QtGui import QAction, QIcon, QKeySequence
+from PySide6.QtGui import QAction, QDesktopServices, QIcon, QKeySequence
 from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox
 from PySide6.QtWebEngineCore import (
     QWebEngineDownloadRequest, QWebEnginePage, QWebEngineProfile, QWebEngineSettings,
@@ -12,10 +12,20 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 
 VIEWER = Path(__file__).resolve().with_name("Car_COM_Viewer_v2.4.html")
 TABS = ("trace", "ext", "stats", "anom", "graph", "diag", "eth")
+SUFFIXES = {".csv", ".png", ".asc", ".blf", ".json", ".zip"}
+
+
+class ViewerPage(QWebEnginePage):
+    """Passes the viewer's requests to the window (console messages starting with ccv:)."""
+    bridge = None
+
+    def javaScriptConsoleMessage(self, level, message, line, source):
+        if message.startswith("ccv:") and self.bridge:
+            self.bridge(message[4:])
 
 
 class ViewerWindow(QMainWindow):
-    def __init__(self, profile, page_class=QWebEnginePage):
+    def __init__(self, profile, page_class=ViewerPage):
         super().__init__()
         self.setWindowTitle("Car COM Viewer  ·  Desktop")
         self.resize(1440, 900)
@@ -25,6 +35,7 @@ class ViewerWindow(QMainWindow):
         self.web = QWebEngineView(self)
         self.setCentralWidget(self.web)
         page = page_class(profile, self.web)
+        page.bridge = self.bridge
         self.web.setPage(page)
         attr = QWebEngineSettings.WebAttribute
         for setting in (attr.LocalContentCanAccessRemoteUrls,
@@ -37,6 +48,8 @@ class ViewerWindow(QMainWindow):
         # Keep the original HTML on disk untouched. No font or CDN requests.
         html = "\n".join(line for line in VIEWER.read_text(encoding="utf-8").splitlines()
                          if not (line.startswith("<link ") and "fonts.google" in line))
+        # Tell the page it runs in the desktop app (shows "Open the folder" after a log trim).
+        html = html.replace("<head>", "<head><script>window.CCV_DESKTOP=1</script>", 1)
         page.setHtml(html, QUrl.fromLocalFile(str(VIEWER)))
 
     def _shortcuts(self):
@@ -70,7 +83,7 @@ class ViewerWindow(QMainWindow):
 
     def download(self, request):
         name = Path(request.suggestedFileName()).name
-        if Path(name).suffix.lower() not in {".csv", ".png", ".asc", ".json"}:
+        if Path(name).suffix.lower() not in SUFFIXES:
             request.cancel()
             return
         target = self.destination(name)
@@ -91,6 +104,12 @@ class ViewerWindow(QMainWindow):
 
         request.stateChanged.connect(finish)
         request.accept()
+
+    def bridge(self, message):
+        if message == "open-folder":
+            folder = Path(self.prefs.value("lastExport", str(Path.home())))
+            if folder.is_dir():
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
 
     def closeEvent(self, event):
         self.prefs.setValue("geometry", self.saveGeometry())

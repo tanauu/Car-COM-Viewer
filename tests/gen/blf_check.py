@@ -9,7 +9,9 @@ frames (ETHERNET_FRAME_EX, type 120) and markers (GLOBAL_MARKER, type 96)
 are read by the small parser below, which follows Vector's object layout and
 shares no code with the viewer.
 
-usage: python3 blf_check.py SOURCE(.asc|.blf) WRITTEN.blf [--offset SECONDS]
+usage: python3 blf_check.py SOURCE(.asc|.blf) WRITTEN.blf [--range START END] [--offset SECONDS]
+  --range   compare with the source frames from START to END (both included)
+  --offset  the written times are the source times minus SECONDS (Reset)
 prints a summary line per frame type and exits 1 on any difference.
 """
 import struct
@@ -57,6 +59,11 @@ def blf_objects(path):
 def main():
     src, out = sys.argv[1], sys.argv[2]
     off = float(sys.argv[sys.argv.index('--offset') + 1]) if '--offset' in sys.argv else 0.0
+    rng = None
+    if '--range' in sys.argv:
+        k = sys.argv.index('--range')
+        rng = (float(sys.argv[k + 1]) - 1e-9, float(sys.argv[k + 2]) + 1e-9)
+    inr = lambda t: rng is None or rng[0] <= t <= rng[1]
     txrq = 0
     if src.lower().endswith('.asc'):
         # The viewer leaves out transmit requests (TxRq) when it reads a log, so compare without them.
@@ -78,7 +85,7 @@ def main():
                 None if m.is_error_frame else (m.arbitration_id, m.is_extended_id, m.is_remote_frame, m.is_fd,
                                                m.bitrate_switch, m.error_state_indicator, m.is_rx, m.dlc, bytes(m.data).hex()))
     # Our reader drops TxRq lines; python-can's ASC reader does too.
-    ka = [key(m, t0a, off) for m in a]
+    ka = [key(m, t0a, off) for m in a if inr(m.timestamp - t0a)]
     kb = [key(m, t0b, 0.0) for m in b]
     bad = sum(1 for x, y in zip(ka, kb) if x != y) + abs(len(ka) - len(kb))
     kinds = {}
@@ -104,7 +111,7 @@ def main():
             s = pl[40:]
             marks.append((round(ts, 6), s[gl:gl + nl].decode('utf-8'), s[gl + nl:gl + nl + cl].decode('utf-8')))
     if src.lower().endswith('.asc'):
-        se = [(round(t - off, 6), c, d, h) for t, c, d, h in eth_from_asc(src)]
+        se = [(round(t - off, 6), c, d, h) for t, c, d, h in eth_from_asc(src) if inr(t)]
         ebad = sum(1 for x, y in zip(se, eth) if x != y) + abs(len(se) - len(eth))
         print(f'Ethernet frames: source {len(se)}, written {len(eth)}, differences {ebad}')
         bad += ebad

@@ -1,0 +1,31 @@
+source: 1873 CAN + 250 ETH, 0.000000 - 9.990000 s, kinds {"ext":643,"tx":643,"fd":343,"brs":200,"esi":143,"rtr":20,"err":10} date Thu Dec 3 04:09:00.000 pm 2026
+full asc: frames 1873 + 250, kinds {"ext":643,"tx":643,"fd":343,"brs":200,"esi":143,"rtr":20,"err":10}, order same, date Thu Dec 3 04:09:00.000 pm 2026, skipped 0
+full blf: frames 1873 + 250, kinds {"ext":643,"tx":643,"fd":343,"brs":200,"esi":143,"rtr":20,"err":10}, order same, date 2026-12-03 16:09:00.000, skipped 0
+csv 0.5-0.52 s:
+  time_s,bus,ch,id,ext,dir,type,dlc,len,brs,esi,data,name
+  0.500000,CAN,1,100,0,Rx,CAN,8,8,,,32 96 10 20 30 40 50 00,"Speed, ""x"""
+  0.501000,CAN,2,18DAF110,1,Tx,CAN,8,8,,,02 3E 00 32 00 00 00 00,
+  0.502000,CAN,1,123,0,Rx,FD,15,64,1,0,32 33 34 35 36 37 38 39 3A 3B 3C 3D 3E 3F 40 41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 4E 4F 50 51 52 53 54 55 56 57
+  0.510000,CAN,1,100,0,Rx,CAN,8,8,,,33 99 10 20 30 40 50 00,"Speed, ""x"""
+  0.520000,CAN,1,100,0,Rx,CAN,8,8,,,34 9C 10 20 30 40 50 00,"Speed, ""x"""
+range 1-2 s: CAN 188 (first 1.000000, last 2.000000), ETH 25
+  linear count 188
+  blf re-read 188 + 25 same
+reset asc: first 0.000000 last 1.000000 date Thu Dec 3 04:09:02.500 pm 2026 same
+reset blf: first 0.000000 last 1.000000 date 2026-12-03 16:09:02.500 same
+clamp -5..3: {"a":0,"b":3,"clamped":true,"empty":false}  20..30: {"a":20,"b":9.99,"clamped":true,"empty":true}
+merge: [[1,4.5,["a","b","d"]],[5,6,["c"]]]
+fd only: 343 + 0 -> re-read 343 + 0, kinds {"fd":343,"brs":200,"ext":143,"tx":143,"esi":143}
+ext only: 643 + 0 -> re-read 643 + 0, kinds {"ext":643,"tx":643,"fd":143,"esi":143}
+eth only: 0 + 250 -> re-read 0 + 250, kinds {}
+blf markers: [{"t":1.5,"group":"一般","title":"IG ON","comment":"イグニッション ON\n2 行目 <b>&\"","color":"#2a7fd6"},{"t":3.25,"group":"Error","title":"異常","comment":"","color":"#e5482d"}] frames 563 skipped 0
+zip: a.blf 5 B utf8=true crc=true "\u0001\u0002\u0003\u0004\u0005" | 切り出し_002.asc 11 B utf8=true crc=true "date x\nend\n" | list.csv 21 B utf8=true crc=true "﻿no,file\r\n1,a.blf\r\n"
+norm: [[1,0.5,"IG ON","normal","#00aa00",true,true],[2,2.000001,"<script>alert(1)</script>","warning","",false,false],[7,9.5,"CAN Timeout","error","",true,false]]
+norm bad: [null,null,null,"general"]
+csv: ["﻿# Car COM Viewer markers,name=trim_mix.asc,size=1234,frames=1873,eth=250,duration=9.995","id,time_s,title,comment,category,color,visible,locked,created,updated","1,0.500000,IG ON,\"行1\n行2, \"\"引用\"\"\",normal,#00aa00,1,1,2026-12-01T00:00:00.000Z,2026-12-02T00:00:00.000Z"]
+csv back: [[1,0.5,"IG ON","行1\n行2, \"引用\"","normal",true],[2,2.000001,"<script>alert(1)</script>","","warning",false],[7,9.5,"CAN Timeout","","error",false]] bad 1 log {"name":"trim_mix.asc","size":1234,"frames":1873,"eth":250,"duration":9.995}
+json back: same cats 6
+json not markers: マーカーの JSON ではありません / not a marker JSON file
+logSame: true false true true
+dates: Thu Dec 3 04:09:00.000 pm 2026 | Thu Dec 3 04:09:02.500 pm 2026 | null
+page errors: none

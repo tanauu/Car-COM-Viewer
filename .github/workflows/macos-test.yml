@@ -1,8 +1,8 @@
 name: macOS viewer verification
 on:
   push:
-    branches: [python-desktop]
-    paths: ['.github/workflows/macos-test.yml', 'make_macos_app.py', 'desktop_smoke.py', 'app.py']
+    branches: [python-desktop, v2.4]
+    paths: ['.github/workflows/macos-test.yml', 'make_macos_app.py', 'desktop_smoke.py', 'app.py', 'Car_COM_Viewer_v2.4.html']
   workflow_dispatch:
 permissions:
   contents: read
@@ -97,3 +97,15 @@ jobs:
             echo "--- native stack of $pid"; sample "$pid" 2 -file "$RUNNER_TEMP/sample.txt" >/dev/null 2>&1 && sed -n '1,120p' "$RUNNER_TEMP/sample.txt"
           done
           exit 1
+      # A clean copy of the app (the steps above changed the tested one) for download
+      - name: Package the macOS app
+        run: |
+          python make_macos_app.py "dist/Car COM Viewer.app"
+          cp LICENSE DESKTOP.md dist/
+          cd dist && ditto -c -k --sequesterRsrc --keepParent "Car COM Viewer.app" ../Car-COM-Viewer-v2.4-macOS.zip
+          cd .. && zip -j Car-COM-Viewer-v2.4-macOS.zip dist/LICENSE dist/DESKTOP.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Car-COM-Viewer-v2.4-macOS
+          path: Car-COM-Viewer-v2.4-macOS.zip
+          if-no-files-found: error
