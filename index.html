@@ -376,6 +376,8 @@ body.drwon #toast{right:calc(min(480px,94vw) + 16px)}
 .mkh{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--ln)}.mkh h2{font:600 16px Outfit,Inter;margin:0;flex:1}
 .mkt{display:flex;align-items:center;gap:6px;padding:6px 12px}.mkt input[type=search]{flex:1;min-width:0}.mkvis{flex-wrap:wrap;gap:4px 10px;border-bottom:1px solid var(--ln);padding-bottom:8px}.mkvis i,.mkdot{display:inline-block;width:10px;height:10px;border-radius:3px}
 .mkl{flex:1;min-height:80px;overflow:auto;border-top:1px solid var(--ln)}
+/* 下の折りたたみ（解析結果から・出力・カテゴリー）を開いて画面に入らないときは、パネル全体をスクロール。一覧は 160px 以上を保つ */
+#mkp{overflow-y:auto;overscroll-behavior:contain}#mkp>*{flex-shrink:0}#mkp>.mkl{flex:1 1 auto;min-height:160px}
 .mktb{font-size:12px!important}.mktb td,.mktb th{padding:3px 4px!important}.mktb tr.on td{background:var(--sel)}.mktb tr.off td{opacity:.5}.mktb .mkti{max-width:120px;overflow:hidden;text-overflow:ellipsis;font-family:Inter,sans-serif}.mktb .mkcm{max-width:70px;overflow:hidden;text-overflow:ellipsis;color:var(--mu);font-family:Inter,sans-serif}.mktb .mkac{text-align:right}.mktb .mkac{white-space:nowrap}.mktb .mkac button{min-height:22px;min-width:0;padding:0 3px;margin-left:1px;font-size:11.5px}
 .mkd2{border-top:1px solid var(--ln)}.mkd2 summary{padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600}
 .mkcats{display:flex;flex-direction:column;gap:4px;padding:4px 12px 10px}.mkcats div{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px}.mkcats input[type=color]{width:32px;height:26px;padding:0;border:0;background:none}
