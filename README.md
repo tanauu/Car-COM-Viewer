@@ -10,7 +10,7 @@ Open a BLF or ASC log in a desktop browser. Plot signals, pick a moment on the g
 
 ## 1. Online Demo / Download
 
-**[Open the driving demo](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=graph)** · [Download the standalone HTML](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_v2.3.html) · [v2.3 release](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.3)
+**[Open the driving demo](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=graph)** · [Download the standalone HTML](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.4/Car_COM_Viewer_v2.4.html) · [v2.4 release](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4) (Windows x64 and macOS downloads, sample files)
 
 The demo opens five signals from a synthetic 30-second recording. Each walkthrough link reopens the same recording in a different view. Save work you want to keep as JSON before following another link.
 
@@ -50,7 +50,7 @@ Markers are named, colored points in time: "IG ON", "Brake ON", "CAN Timeout". T
 
 ![Seven event markers on the driving recording and the marker panel](docs/screenshots/markers-en.png)
 
-To try it with the sample files, open `testdata/graph/many.dbc` and `testdata/graph/many.asc`, then choose **Export → Import Markers (JSON / CSV)** and select `testdata/markers/many_markers.json`. The [v2.4 demo](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=markers) opens with seven markers once the v2.4 demo is published.
+To try it with the sample files, open `testdata/graph/many.dbc` and `testdata/graph/many.asc`, then choose **Export → Import Markers (JSON / CSV)** and select `testdata/markers/many_markers.json`. Or [open the demo with seven markers](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=markers) and [trim around CAN Timeout](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=trim).
 
 | Add a marker | How |
 | --- | --- |

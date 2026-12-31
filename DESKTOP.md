@@ -4,7 +4,7 @@
 
 ## Windows x64 ポータブル版
 
-Pythonをインストールせずに使う場合は、GitHubにログインし、[Windowsビルド一覧](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml)で成功した実行を開いてください。Artifacts から **Car-COM-Viewer-v2.4-Windows-x64** をダウンロードします（v2.4ブランチの実行は「Branch: v2.4」で絞り込めます）。ソースコードのZIPとは別です。
+Pythonをインストールせずに使う場合は、[v2.4 リリース](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4)から **Car-COM-Viewer-v2.4-Windows-x64.zip** をダウンロードしてください。最新の開発版は、GitHubにログインし、[Windowsビルド一覧](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml)で成功した実行を開いてください。Artifacts から **Car-COM-Viewer-v2.4-Windows-x64** をダウンロードします（v2.4ブランチの実行は「Branch: v2.4」で絞り込めます）。ソースコードのZIPとは別です。
 
 1. ZIPを右クリックして「すべて展開」を選びます。
 2. 展開したフォルダの **CarCOMViewer.exe** を起動します。同じ場所にある `_internal` は移動しないでください。
@@ -14,7 +14,7 @@ Pythonをインストールせずに使う場合は、GitHubにログインし�
 
 ## Windows x64 portable build
 
-Sign in to GitHub and open a successful [Windows build](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml). Under Artifacts, download **Car-COM-Viewer-v2.4-Windows-x64** (filter the runs by branch `v2.4`). Extract the entire ZIP and run **CarCOMViewer.exe** next to its `_internal` folder. The sample files are under `_internal/testdata`. This unsigned build includes Python and Qt. Build artifacts expire.
+Download **Car-COM-Viewer-v2.4-Windows-x64.zip** from the [v2.4 release](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4). For development builds, sign in to GitHub and open a successful [Windows build](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml). Under Artifacts, download **Car-COM-Viewer-v2.4-Windows-x64** (filter the runs by branch `v2.4`). Extract the entire ZIP and run **CarCOMViewer.exe** next to its `_internal` folder. The sample files are under `_internal/testdata`. This unsigned build includes Python and Qt. Build artifacts expire.
 
 ## 起動方法
 
@@ -30,7 +30,7 @@ py -3.12 -m venv .venv
 
 ### macOSでFinderから起動する場合
 
-[macOSの検証ビルド](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/macos-test.yml)の Artifacts にある **Car-COM-Viewer-v2.4-macOS** は、下の手順で作るアプリと同じものです。展開して「Car COM Viewer.app」をダブルクリックします。未署名のため、初回は右クリック→「開く」を選んでください。初回起動時に uv が依存パッケージを取得します。
+[v2.4 リリース](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4)の **Car-COM-Viewer-v2.4-macOS.zip**（[macOSの検証ビルド](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/macos-test.yml)の Artifacts と同じ）は、下の手順で作るアプリと同じものです。展開して「Car COM Viewer.app」をダブルクリックします。未署名のため、初回は右クリック→「開く」を選んでください。[uv](https://docs.astral.sh/uv/) のインストールが必要で、初回起動時に uv が Python と依存パッケージを取得します。
 
 
 uv と Python 3.12 を利用できるMacでは、プロジェクト直下で一度だけ `python3 make_macos_app.py` を実行します。作成された `CarCOMViewer.app` をダブルクリックしてください。Dockにも追加できます。アプリにはその時点のソースをコピーします。更新時は出力先を指定して新しいアプリを作成できます。例は `python3 make_macos_app.py ViewerNew.app` です。初回の依存パッケージ取得にはインターネット接続が必要です。
@@ -88,7 +88,7 @@ The Python window hosts the unchanged v2.4 HTML/JavaScript engine in Qt WebEngin
 
 v2.4 event markers and **Trim Log** work as in the browser ([README](README.md#4-event-markers)). Trimmed BLF, ASC, CSV and ZIP files and marker files are saved through the system save dialog; the input log is never overwritten. After a trim, **Open the folder** shows the file in Explorer or Finder. With **one file per range**, each file gets its own save dialog, so use ZIP for many ranges.
 
-The macOS build artifact **Car-COM-Viewer-v2.4-macOS** contains the same app bundle that `make_macos_app.py` creates. It is unsigned: right-click it and choose Open the first time.
+**Car-COM-Viewer-v2.4-macOS.zip** in the [v2.4 release](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4) contains the same app bundle that `make_macos_app.py` creates. It is unsigned: right-click it and choose Open the first time.
 
 ## Tests
 

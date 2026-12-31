@@ -10,7 +10,7 @@
 
 ## 1. オンラインデモとダウンロード
 
-**[走行デモを開く](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=graph)**　｜　[通常版のHTMLをダウンロード](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_v2.3.html)　｜　[v2.3 リリース](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.3)
+**[走行デモを開く](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=graph)**　｜　[通常版のHTMLをダウンロード](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.4/Car_COM_Viewer_v2.4.html)　｜　[v2.4 リリース](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4)（Windows x64・macOS版、サンプル）
 
 デモは約30秒の架空ログを読み込み、車速など5信号を表示します。各節のデモリンクは、同じログを指定の画面で開き直します。作業を残したいときは先にJSONで保存してください。
 
@@ -50,7 +50,7 @@ ID欄に `200` を入力し、上下キーで前後のフレームを比較し�
 
 ![走行ログの7つのマーカーとマーカー管理](docs/screenshots/markers-ja.png)
 
-サンプルで試すには、`testdata/graph/many.dbc` と `testdata/graph/many.asc` を開き、「エクスポート」→「マーカー読込（JSON・CSV）」で `testdata/markers/many_markers.json` を選びます。[v2.4のデモ](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=markers)は、v2.4のデモ公開後に7つのマーカー付きで開きます。
+サンプルで試すには、`testdata/graph/many.dbc` と `testdata/graph/many.asc` を開き、「エクスポート」→「マーカー読込（JSON・CSV）」で `testdata/markers/many_markers.json` を選びます。[7つのマーカー付きのデモ](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=markers)や、[CAN Timeoutの前後の切り出し](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=trim)も開けます。
 
 | 追加の方法 | 操作 |
 | --- | --- |
