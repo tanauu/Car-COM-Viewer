@@ -1,0 +1,49 @@
+name: macOS viewer verification
+on:
+  push:
+    branches: [python-desktop]
+    paths: ['.github/workflows/macos-test.yml', 'make_macos_app.py', 'desktop_smoke.py', 'app.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare Python and Qt
+        run: |
+          uname -m
+          python -m pip install uv
+          mkdir -p "$HOME/.local/bin"
+          ln -sf "$(command -v uv)" "$HOME/.local/bin/uv"
+          uv run --no-project --python 3.12 --with-requirements requirements.txt python -c 'import PySide6; print(PySide6.__version__)'
+      - name: Test real CAN fixtures and CSV export
+        run: uv run --no-project --python 3.12 --with-requirements requirements.txt desktop_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-graph-preview
+          path: desktop-test.png
+      - name: Open the application through Launch Services
+        run: |
+          python make_macos_app.py "Car COM Viewer.app"
+          plutil -lint "Car COM Viewer.app/Contents/Info.plist"
+          "Car COM Viewer.app/Contents/MacOS/CarCOMViewer" --check-paths
+          open -n "$PWD/Car COM Viewer.app"
+          for i in {1..30}; do
+            if pgrep -f 'QtWebEngineProcess.*renderer' >/dev/null && pgrep -f '[Pp]ython.*app[.]py' >/dev/null; then
+              sleep 3
+              pgrep -f 'QtWebEngineProcess.*renderer'
+              pgrep -f '[Pp]ython.*app[.]py'
+              echo 'Viewer and Qt renderer running'
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
