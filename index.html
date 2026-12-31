@@ -199,6 +199,7 @@ table.an tr{cursor:pointer}table.an th{cursor:default}table.an td.d{word-break:n
 .gsplit{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
 #gstat{max-height:38%;overflow:auto;border-top:1px solid var(--ln);background:var(--pn)}
 #gstat[hidden]{display:none}
+#gstat.fold{overflow:hidden}#gstat.fold table{display:none}
 .gsh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 10px;font-size:12.5px;position:sticky;left:0}
 .gsh .sp{flex:1}
 .gsh b{font:600 12.5px var(--mono)}
@@ -238,7 +239,7 @@ table.an tr{cursor:pointer}table.an th{cursor:default}table.an td.d{word-break:n
       <div class="g2"><button id="gFit">全体表示</button><button id="gToTrace">この時刻をトレースで</button></div>
       <div class="g2"><button id="gPng" title="表示中のグラフ（全段・時刻軸・カーソル区間の表）を PNG で保存">画像を保存</button><button id="gCsv" title="表示中の信号の値を CSV で保存。カーソル A・B があればその区間、なければ表示範囲">値を CSV</button></div>
       <h3>カーソル</h3>
-      <p class="hint" data-en="Click to place cursor <b class='ca'>A</b>; Shift+click to place cursor <b class='cb'>B</b>. Drag a cursor line to move it. With both A and B placed, statistics for the A–B interval (min, max, mean, samples) appear under the graph.">クリックでカーソル <b class="ca">A</b>、Shift＋クリックでカーソル <b class="cb">B</b> を置きます。カーソルの線はドラッグで動かせます。A と B の両方を置くと、グラフの下に A〜B 区間の統計（最小・最大・平均・件数）が出ます。</p>
+      <p class="hint" data-en="Click to place cursor <b class='ca'>A</b>; Shift+click to place cursor <b class='cb'>B</b>. Drag a cursor line to move it. With both A and B placed, statistics for the A–B interval (min, max, mean, samples) appear under the graph; &quot;Hide table&quot; folds it away and keeps cursor B.">クリックでカーソル <b class="ca">A</b>、Shift＋クリックでカーソル <b class="cb">B</b> を置きます。カーソルの線はドラッグで動かせます。A と B の両方を置くと、グラフの下に A〜B 区間の統計（最小・最大・平均・件数）が出ます。「表を隠す」でたたむと、B は残したまま表だけ隠せます。</p>
       <div class="g2"><button id="gCurB">B を置く</button><button id="gCurClr">カーソルを消す</button></div>
     </div>
     <div class="gmain">
@@ -1817,11 +1818,16 @@ function gStatRows(){const a=Math.min(G.cur,G.cur2),b=Math.max(G.cur,G.cur2);
   return gVis().map(s=>{const va=valAt(s,G.cur),vb=valAt(s,G.cur2),r=rangeStat(s,a,b);
     return{s,va,vb,d:va!=null&&vb!=null?vb-va:null,...r};});}
 const gsHead=()=>LANG==='en'?['Signal','Unit','Value at A','Value at B','Δ (B−A)','Min (A–B)','Max (A–B)','Mean (A–B)','Samples (A–B)']:['信号','単位','A の値','B の値','Δ (B−A)','区間の最小','区間の最大','区間の平均','区間の件数'];
+/* 区間統計の表をたたむ（カーソル B は残す）。たたんだかどうかは記憶する */
+let GS_HIDE=(()=>{try{return localStorage.getItem('canla-gstat-hide')==='1';}catch(e){return false;}})();
 function renderGStat(){const el=$('#gstat'),sy=el.scrollTop,on=!!(S&&gVis().length&&G.cur!=null&&G.cur2!=null);el.hidden=!on;if(!on){el.innerHTML='';return;}
   const a=Math.min(G.cur,G.cur2),b=Math.max(G.cur,G.cur2),dt=b-a,rows=gStatRows(),o=v=>v==null?'—':f6(v);
-  el.innerHTML=`<div class="gsh"><span>${$t('カーソル','Cursors')} <b class="ca">A ${G.cur.toFixed(6)} s</b></span><span><b class="cb">B ${G.cur2.toFixed(6)} s</b></span><span>Δt <b>${dt>0?fmtDur(dt):'0'}</b>${dt>0?`${$t('（',' (')}1/Δt <b>${f6(1/dt)} Hz</b>${$t('）',')')}`:''}</span><span class="sp"></span><button class="sm" id="gsCopy">${$t('表をコピー','Copy table')}</button><button class="sm" id="gsClr">${$t('B を消す','Clear B')}</button></div>
+  el.classList.toggle('fold',GS_HIDE);
+  const tog=`<button class="sm" id="gsTog" aria-expanded="${!GS_HIDE}" title="${GS_HIDE?$t('区間の統計の表を表示します','Show the interval statistics table'):$t('カーソル B は残したまま、表だけを隠します','Hide only the table; cursor B stays')}">${GS_HIDE?$t('表を表示 ▾','Show table ▾'):$t('表を隠す ▴','Hide table ▴')}</button>`;
+  el.innerHTML=`<div class="gsh"><span>${$t('カーソル','Cursors')} <b class="ca">A ${G.cur.toFixed(6)} s</b></span><span><b class="cb">B ${G.cur2.toFixed(6)} s</b></span><span>Δt <b>${dt>0?fmtDur(dt):'0'}</b>${dt>0?`${$t('（',' (')}1/Δt <b>${f6(1/dt)} Hz</b>${$t('）',')')}`:''}</span><span class="sp"></span>${tog}<button class="sm" id="gsCopy">${$t('表をコピー','Copy table')}</button><button class="sm" id="gsClr">${$t('B を消す','Clear B')}</button></div>
   <table class="st"><thead><tr>${gsHead().map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td><i style="background:${r.s.col}"></i>${esc(r.s.label)}</td><td>${esc(r.s.unit)}</td><td class="r">${r.va==null?'—':esc(fmtV(r.s,r.va))}</td><td class="r">${r.vb==null?'—':esc(fmtV(r.s,r.vb))}</td><td class="r">${o(r.d)}</td><td class="r">${r.n?o(r.mn):'—'}</td><td class="r">${r.n?o(r.mx):'—'}</td><td class="r">${r.n?o(r.avg):'—'}</td><td class="r">${r.n}</td></tr>`).join('')}</tbody></table>`;
-  el.scrollTop=sy;
+  el.scrollTop=GS_HIDE?0:sy;
+  $('#gsTog').onclick=()=>{GS_HIDE=!GS_HIDE;try{localStorage.setItem('canla-gstat-hide',GS_HIDE?'1':'0');}catch(e){}renderGStat();$('#gsTog').focus();};
   $('#gsClr').onclick=()=>{G.cur2=null;drawG();};
   $('#gsCopy').onclick=async()=>{const hd=gsHead();
     const tsv=[`A [s]\t${G.cur.toFixed(6)}`,`B [s]\t${G.cur2.toFixed(6)}`,`Δt [s]\t${(b-a).toFixed(9).replace(/0+$/,'').replace(/\.$/,'')}`,'',hd.join('\t'),...rows.map(r=>[r.s.label,r.s.unit,r.va??'',r.vb??'',r.d??'',r.n?r.mn:'',r.n?r.mx:'',r.n?r.avg:'',r.n].join('\t'))].join('\n');
