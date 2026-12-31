@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent check of BLF files written by Car COM Viewer.
+"""Independent check of BLF files written by VehBusLens (formerly Car COM Viewer).
 
 Reads the source log and the BLF written by the viewer with python-can
 (an independent BLF/ASC implementation) and compares every CAN / CAN FD /

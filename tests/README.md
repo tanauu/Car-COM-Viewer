@@ -1,6 +1,6 @@
 # 回帰テスト
 
-`Car_COM_Viewer_v2.4.html` を実際にブラウザ（Chromium）で開いてログや DB を読み込み、表示や計算の結果を
+`VehBusLens_v2.4.html` を実際にブラウザ（Chromium）で開いてログや DB を読み込み、表示や計算の結果を
 `tests/expected/*.txt`（正解）と比べます。ツールを直したあとに実行して、ほかの機能が壊れていないかを確かめます。
 
 ## 準備（初回だけ）
@@ -59,6 +59,8 @@ npm test
 | 速さ（200 万フレーム） | `perf` |
 | イベントマーカー（追加・編集・削除・ロック・グラフとトレースの表示・パネル・ショートカット・作業ファイル・JSON/CSV・解析結果から・1000 件） | `markers` |
 | ログの切り出し（範囲・出力の対象・ASC/BLF/CSV/JSON・時刻・境界・ZIP・まとめて・取り消し・開き直し） | `trim`、`markers`、`gen/blf_check.py`（python-can） |
+| 製品名 VehBusLens（題名・ヘッダー・meta・旧名が画面に残らない・旧名のマーカー JSON/CSV と古い作業ファイルを読める・新しいファイルの名前） | `rename` |
+| デスクトップ版の移行（Car COM Viewer の設定・保存領域を一度だけコピー、上書きしない、失敗したら元のまま使う） | `python tests/desktop_migration.py [旧 HTML]`（Qt のテスト用フォルダで実行。CI で Linux・Windows・macOS） |
 
 ### 手で確かめる項目
 

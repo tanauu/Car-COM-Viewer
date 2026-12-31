@@ -1,29 +1,50 @@
-# Car COM Viewer Desktop · Python
+<p align="center"><img src="VehBusLens.png" width="96" height="96" alt="VehBusLens のアイコン"></p>
 
-**[Python版の起動方法](DESKTOP.md#起動方法)** · [Python版ソースZIP](https://github.com/tanauu/Car-COM-Viewer/archive/refs/heads/python-desktop.zip)
+<h1 align="center">VehBusLens</h1>
 
-このブランチではv2.4（`Car_COM_Viewer_v2.4.html`）をPySide6の専用ウィンドウで開けます。v2.4では[イベントマーカー](#4-イベントマーカー)と[ログの切り出し](#5-ログの切り出し抽出)が加わりました（[CHANGELOG.md](CHANGELOG.md)）。以下のオンラインデモとHTMLの配布リンクはブラウザ版です。
+<h3 align="center">Automotive Network &amp; Signal Analyzer</h3>
 
-[English](README.md) · **日本語**
+<p align="center"><b>信号を可視化し、車両の動きを理解する。</b></p>
 
-ブラウザでBLF・ASCを開き、グラフで見つけた変化をトレースの元データと照合できます。DBC・AUTOSAR ARXMLによるデコードと、DB未定義のデータをビット単位で読む方法の両方に対応しています。
+<p align="center">
+<a href="https://github.com/tanauu/VehBusLens/releases/tag/v2.4"><img src="https://img.shields.io/badge/version-v2.4-0b4a8b" alt="Version v2.4"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2e7d32" alt="MIT License"></a>
+<img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Web-4fb3e8" alt="Platform: Windows, macOS, Web">
+</p>
+
+<p align="center"><a href="README.md">English</a> · <b>日本語</b></p>
+
+VehBusLensは、CAN・CAN FD・車載Ethernetのログをオフラインで解析する軽量なツールです。BLF・ASCを開き、グラフで見つけた変化をトレースの元データと照合できます。DBC・AUTOSAR ARXMLによるデコードと、DB未定義のデータをビット単位で読む方法の両方に対応しています。
+
+旧製品名：Car COM Viewer
 
 ## 1. オンラインデモとダウンロード
 
-**[走行デモを開く](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=graph)**　｜　[通常版のHTMLをダウンロード](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.4/Car_COM_Viewer_v2.4.html)　｜　[v2.4 リリース](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4)（Windows x64・macOS版、サンプル）
+<p align="center"><a href="https://tanauu.github.io/VehBusLens/?lang=ja&amp;view=graph"><b>▶ オンラインデモを開く</b></a>（ブラウザだけで動きます。インストール不要）</p>
+
+| 対象 | ダウンロード | 補足 |
+| --- | --- | --- |
+| Windows x64 | [VehBusLens-v2.4-Windows-x64.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-Windows-x64.zip) | 展開して `VehBusLens/VehBusLens.exe` を起動。Pythonは不要です |
+| macOS | [VehBusLens-v2.4-macOS.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-macOS.zip) | 展開して `VehBusLens.app` を開きます（[uv](https://docs.astral.sh/uv/)が必要。[DESKTOP.md](DESKTOP.md#起動方法)） |
+| Web（HTML 1ファイル） | [VehBusLens_v2.4.html](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens_v2.4.html) | ChromeまたはEdgeで開きます。オフラインで動きます |
+| サンプルデータ | [VehBusLens-v2.4-SampleData.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-SampleData.zip) | このREADMEで使うログ・DBC/ARXML・マーカー・作業ファイル |
+
+すべてのファイル：[v2.4 リリース](https://github.com/tanauu/VehBusLens/releases/tag/v2.4)　｜　変更履歴：[CHANGELOG.md](CHANGELOG.md)　｜　デスクトップ版の詳細：[DESKTOP.md](DESKTOP.md)
 
 デモは約30秒の架空ログを読み込み、車速など5信号を表示します。各節のデモリンクは、同じログを指定の画面で開き直します。作業を残したいときは先にJSONで保存してください。
 
 | 使い方 | 手順 |
 | --- | --- |
-| デモを手元で再現 | [drive.asc](https://tanauu.github.io/Car-COM-Viewer/drive.asc)、[many.dbc](https://tanauu.github.io/Car-COM-Viewer/many.dbc)、[eth.arxml](https://tanauu.github.io/Car-COM-Viewer/eth.arxml)を保存し、通常版でDBの2ファイルとログを開きます。 |
-| 自分のログを解析 | 保存したHTMLをPCのChromeまたはEdgeで開き、ログをドロップします。「DB管理」で定義ファイルを追加し、対象チャンネルを確認します。 |
+| デモを手元で再現 | [drive.asc](https://tanauu.github.io/VehBusLens/drive.asc)、[many.dbc](https://tanauu.github.io/VehBusLens/many.dbc)、[eth.arxml](https://tanauu.github.io/VehBusLens/eth.arxml)を保存し、通常版でDBの2ファイルとログを開きます。 |
+| 自分のログを解析 | 保存したHTMLをPCのChromeまたはEdgeで開くか、デスクトップ版を起動してログをドロップします。「DB管理」で定義ファイルを追加し、対象チャンネルを確認します。 |
 
-解析はブラウザ内で行います。通常版はオンライン時にGoogle Fontsを読み込みます。機密ログは社内規定に従い、ローカルに保存した通常版をオフラインで使ってください。
+解析はお使いのPCの中で行い、ログを外部に送信しません。通常版はオンライン時にGoogle Fontsを読み込みます（デスクトップ版は読み込みません）。機密ログは社内規定に従い、ローカルに保存した通常版をオフラインで使ってください。
+
+Car COM Viewerのファイルと設定はそのまま使えます。作業ファイル・マーカーのJSON/CSV・登録したDB・表示言語を引き継ぎます（[DESKTOP.md](DESKTOP.md#car-com-viewer-からの移行)）。
 
 ## 2. 信号のグラフ解析
 
-[グラフを開く](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=graph)と、車速・エンジン回転数・スロットル開度・ギア・ブレーキが同じ時間軸に並びます。まず、ギアが変わる前後で回転数と車速がどう動くか比べてみてください。
+[グラフを開く](https://tanauu.github.io/VehBusLens/?lang=ja&view=graph)と、車速・エンジン回転数・スロットル開度・ギア・ブレーキが同じ時間軸に並びます。まず、ギアが変わる前後で回転数と車速がどう動くか比べてみてください。
 
 ![走行ログの5信号と12.500秒のカーソル](docs/screenshots/graph-ja.png)
 
@@ -33,7 +54,7 @@
 
 ## 3. CANトレース解析
 
-初期位置の **12.500秒** で「この時刻をトレースで」を押すか、[該当フレームを開きます](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=trace)。Ch 1の `0x200 Powertrain` のデータは `20 23 09 36 10 82 3B 4F` です。
+初期位置の **12.500秒** で「この時刻をトレースで」を押すか、[該当フレームを開きます](https://tanauu.github.io/VehBusLens/?lang=ja&view=trace)。Ch 1の `0x200 Powertrain` のデータは `20 23 09 36 10 82 3B 4F` です。
 
 ![トレースの選択行とデコードした信号](docs/screenshots/trace-ja.png)
 
@@ -50,7 +71,7 @@ ID欄に `200` を入力し、上下キーで前後のフレームを比較し�
 
 ![走行ログの7つのマーカーとマーカー管理](docs/screenshots/markers-ja.png)
 
-サンプルで試すには、`testdata/graph/many.dbc` と `testdata/graph/many.asc` を開き、「エクスポート」→「マーカー読込（JSON・CSV）」で `testdata/markers/many_markers.json` を選びます。[7つのマーカー付きのデモ](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=markers)や、[CAN Timeoutの前後の切り出し](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=trim)も開けます。
+サンプルで試すには、`testdata/graph/many.dbc` と `testdata/graph/many.asc` を開き、「エクスポート」→「マーカー読込（JSON・CSV）」で `testdata/markers/many_markers.json` を選びます。[7つのマーカー付きのデモ](https://tanauu.github.io/VehBusLens/?lang=ja&view=markers)や、[CAN Timeoutの前後の切り出し](https://tanauu.github.io/VehBusLens/?lang=ja&view=trim)も開けます。
 
 | 追加の方法 | 操作 |
 | --- | --- |
@@ -116,7 +137,7 @@ ID欄に `200` を入力し、上下キーで前後のフレームを比較し�
 
 ## 6. 信号条件で区間を探す
 
-[条件を設定したグラフ](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=filter)で、車速が100 km/hを超え、ブレーキがOFFの区間を探します。自分で設定するにはトレースの「信号の条件」に次の式を入力し、Enterを押します。
+[条件を設定したグラフ](https://tanauu.github.io/VehBusLens/?lang=ja&view=filter)で、車速が100 km/hを超え、ブレーキがOFFの区間を探します。自分で設定するにはトレースの「信号の条件」に次の式を入力し、Enterを押します。
 
 ```text
 VehSpeed > 100 and Brake == 0
@@ -128,7 +149,7 @@ VehSpeed > 100 and Brake == 0
 
 ## 7. DB未定義の信号を読み取る
 
-[カスタム信号の設定を開く](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=custom)と、DBCに定義のない `0x321` が選択されています。このIDには比較用に100 msごとの車速を記録しています。
+[カスタム信号の設定を開く](https://tanauu.github.io/VehBusLens/?lang=ja&view=custom)と、DBCに定義のない `0x321` が選択されています。このIDには比較用に100 msごとの車速を記録しています。
 
 | 開始ビット | 長さ | バイト順 | 符号 | 係数 | オフセット | 名前 / 単位 |
 | ---: | ---: | --- | --- | ---: | ---: | --- |
@@ -140,7 +161,7 @@ VehSpeed > 100 and Brake == 0
 
 ## 8. CANのID統計とバス負荷
 
-[ID統計を開く](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=stats)と、同じCh・IDの周期やジッタを比較できます。行を押すと該当IDのトレースに移動します。Ch 2の `0x420` は12バイトのCAN FDです。
+[ID統計を開く](https://tanauu.github.io/VehBusLens/?lang=ja&view=stats)と、同じCh・IDの周期やジッタを比較できます。行を押すと該当IDのトレースに移動します。Ch 2の `0x420` は12バイトのCAN FDです。
 
 バス負荷は10 ms・100 ms・1秒の集計窓を選べます。実車ログでは公称ビットレートとFDのデータビットレートを確認してください。負荷は設定に基づく推定値です。
 
@@ -153,7 +174,7 @@ VehSpeed > 100 and Brake == 0
 
 ## 9. 作業環境の保存・復元
 
-[保存ダイアログを開く](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=workspace)か、「エクスポート」から「作業をファイルに保存」を選びます。信号、表示範囲、カーソル、フィルタ、DBの割り当てをJSONに保存できます。
+[保存ダイアログを開く](https://tanauu.github.io/VehBusLens/?lang=ja&view=workspace)か、「エクスポート」から「作業をファイルに保存」を選びます。信号、表示範囲、カーソル、フィルタ、DBの割り当てをJSONに保存できます。
 
 - 共有時は「DB の中身を入れない」が初期値です。DBを含める場合は、相手に原本を渡してよいか確認してください。
 - 「作業ファイルを開く」でJSONを読み込み、必要なDBと元ログを開きます。ログ本体はJSONに含まれません。
@@ -168,7 +189,7 @@ VehSpeed > 100 and Brake == 0
 
 ## 10. エクスポート
 
-[出力メニューを開く](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=export)。例えばトレースでIDを `200` に絞ってからASCに出力すると、対象メッセージだけを別のログとして再解析できます。
+[出力メニューを開く](https://tanauu.github.io/VehBusLens/?lang=ja&view=export)。例えばトレースでIDを `200` に絞ってからASCに出力すると、対象メッセージだけを別のログとして再解析できます。
 
 | 対象 | 形式 |
 | --- | --- |
@@ -195,10 +216,10 @@ VehSpeed > 100 and Brake == 0
 
 | 画面 | サンプルで試すこと |
 | --- | --- |
-| [UDS・OBD](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=diag) | 2.006秒のOBD車速要求、12.506秒のVIN要求を確認します。後者はNRC `0x78` のあと、12.726秒にISO-TPで組み立てた肯定応答が表示されます。 |
-| [拡張ID](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=ext) | `18FEF180` のPGN `FEF1` と送信元 `80` を確認します。J1939形式でのID分解と絞り込みに対応します。 |
-| [SOME/IP](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=eth) | `1234.8001` のVehicleSpeedを選んでARXMLのデコード結果を確認します。CAN側とは別の架空信号です。 |
-| [DoIP](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=doip) | 要求・応答やACKを確認します。「未解読の内訳」ではデコードできなかった理由を確認できます。 |
+| [UDS・OBD](https://tanauu.github.io/VehBusLens/?lang=ja&view=diag) | 2.006秒のOBD車速要求、12.506秒のVIN要求を確認します。後者はNRC `0x78` のあと、12.726秒にISO-TPで組み立てた肯定応答が表示されます。 |
+| [拡張ID](https://tanauu.github.io/VehBusLens/?lang=ja&view=ext) | `18FEF180` のPGN `FEF1` と送信元 `80` を確認します。J1939形式でのID分解と絞り込みに対応します。 |
+| [SOME/IP](https://tanauu.github.io/VehBusLens/?lang=ja&view=eth) | `1234.8001` のVehicleSpeedを選んでARXMLのデコード結果を確認します。CAN側とは別の架空信号です。 |
+| [DoIP](https://tanauu.github.io/VehBusLens/?lang=ja&view=doip) | 要求・応答やACKを確認します。「未解読の内訳」ではデコードできなかった理由を確認できます。 |
 
 <details>
 <summary>診断とEthernetの画面を見る</summary>
@@ -211,7 +232,7 @@ VehSpeed > 100 and Brake == 0
 
 ## 13. 異常の自動検出（補助機能）
 
-[異常候補を見る](https://tanauu.github.io/Car-COM-Viewer/?lang=ja&view=anom)。20.026秒の否定応答 `7F 22 31` を診断タブと照合します。応答待ちや通信の途切れも調べられます。複数Chで同じ識別子を使う場合の応答の取り違えや、遅いStopOfferによるTTL満了の見逃しがあり得るため、元フレームで確認してください。
+[異常候補を見る](https://tanauu.github.io/VehBusLens/?lang=ja&view=anom)。20.026秒の否定応答 `7F 22 31` を診断タブと照合します。応答待ちや通信の途切れも調べられます。複数Chで同じ識別子を使う場合の応答の取り違えや、遅いStopOfferによるTTL満了の見逃しがあり得るため、元フレームで確認してください。
 
 ## 14. ライセンス
 

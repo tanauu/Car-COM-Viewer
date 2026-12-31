@@ -1,0 +1,9 @@
+﻿# Car COM Viewer markers,name=drive.asc,size=381479,frames=5637,eth=157,duration=29.99
+id,time_s,title,comment,category,color,visible,locked,created,updated
+1,0.901000,IG ON,Ignition 0 → 1 / イグニッション ON,normal,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+2,2.001000,Acceleration Start,"Gear 0 → 1, VehSpeed rising / 加速開始",general,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+3,4.001000,Gear Change,Gear 2 → 3 / 変速,general,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+4,4.640000,High Speed,VehSpeed ≥ 100 km/h / 高速域,review,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+5,8.701000,Brake ON,Brake 0 → 1 / ブレーキ ON,warning,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+6,9.512000,CAN Timeout,Chassis (0x220) stops for 1.5 s / Chassis の送信停止,error,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z
+7,11.002000,Recovery,Chassis (0x220) is sent again / 復帰,normal,,1,0,2026-12-31T00:00:00.000Z,2026-12-31T00:00:00.000Z

@@ -9,7 +9,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile
 
-from app import ViewerPage, ViewerWindow, VIEWER
+from app import ViewerPage, ViewerWindow, VIEWER, TITLE, WINDOWS_APP_ID, windows_app_id
 
 DATA = VIEWER.parent / "testdata"
 
@@ -68,6 +68,7 @@ def click(selector):
 
 def run():
     expect("document.querySelector('#bOpen') && document.readyState==='complete'")
+    assert win.windowTitle() == TITLE, win.windowTitle()
     click('#bDbc')
     win.web.page().files = ['graph/many.dbc', 'ethernet/eth.arxml']
     click('#dbAdd')
@@ -76,6 +77,7 @@ def run():
     win.web.page().files = ['graph/many.asc']
     click('#bOpen')
     expect("document.querySelector('#info').innerText.includes('many.asc')")
+    wait_for(lambda: win.windowTitle() == f"{TITLE} — many.asc", "window title with the log")
     click('nav [data-t=graph]')
     js("document.querySelector('#gFind').value='VehSpeed';document.querySelector('#gFind').dispatchEvent(new Event('input'))")
     click('#gHits .gh')
@@ -106,12 +108,16 @@ def run():
     click('nav [data-t=eth]')
     click('#eMode [data-m=s]')
     expect("document.querySelector('#xS').innerText.includes('VehicleSpeed')")
-    print("PASS: DBC, ARXML, ASC, graph, 4800 CSV rows, trimmed BLF, open folder, BLF and SOME/IP", flush=True)
+    print("PASS: window title, DBC, ARXML, ASC, graph, 4800 CSV rows, trimmed BLF, open folder, BLF and SOME/IP", flush=True)
 
 
 if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
+        app_id = windows_app_id()
+        if app_id is not None:
+            assert app_id == WINDOWS_APP_ID, app_id
+            print(f"PASS: Windows AppUserModelID {app_id}", flush=True)
         app = QApplication([])
         QStandardPaths.setTestModeEnabled(True)
         app.setOrganizationName("tanauu")

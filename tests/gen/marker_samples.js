@@ -5,7 +5,7 @@
 // drive_markers.* : for the online demo log _site/drive.asc (same events plus the Chassis gap)
 const fs = require('fs'), path = require('path');
 const { loadCore, ROOT } = require('../lib');
-const C = loadCore(path.join(ROOT, 'Car_COM_Viewer_v2.4.html'));
+const C = loadCore(path.join(ROOT, 'VehBusLens_v2.4.html'));
 const OUT = path.join(ROOT, 'testdata', 'markers');
 const EVENTS = [
   [0.901, 'IG ON', 'normal', 'Ignition 0 → 1 / イグニッション ON'],

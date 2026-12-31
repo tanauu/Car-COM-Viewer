@@ -22,7 +22,7 @@ blf markers: [{"t":1.5,"group":"一般","title":"IG ON","comment":"イグニッ�
 zip: a.blf 5 B utf8=true crc=true "\u0001\u0002\u0003\u0004\u0005" | 切り出し_002.asc 11 B utf8=true crc=true "date x\nend\n" | list.csv 21 B utf8=true crc=true "﻿no,file\r\n1,a.blf\r\n"
 norm: [[1,0.5,"IG ON","normal","#00aa00",true,true],[2,2.000001,"<script>alert(1)</script>","warning","",false,false],[7,9.5,"CAN Timeout","error","",true,false]]
 norm bad: [null,null,null,"general"]
-csv: ["﻿# Car COM Viewer markers,name=trim_mix.asc,size=1234,frames=1873,eth=250,duration=9.995","id,time_s,title,comment,category,color,visible,locked,created,updated","1,0.500000,IG ON,\"行1\n行2, \"\"引用\"\"\",normal,#00aa00,1,1,2026-12-01T00:00:00.000Z,2026-12-02T00:00:00.000Z"]
+csv: ["﻿# VehBusLens markers,name=trim_mix.asc,size=1234,frames=1873,eth=250,duration=9.995","id,time_s,title,comment,category,color,visible,locked,created,updated","1,0.500000,IG ON,\"行1\n行2, \"\"引用\"\"\",normal,#00aa00,1,1,2026-12-01T00:00:00.000Z,2026-12-02T00:00:00.000Z"]
 csv back: [[1,0.5,"IG ON","行1\n行2, \"引用\"","normal",true],[2,2.000001,"<script>alert(1)</script>","","warning",false],[7,9.5,"CAN Timeout","","error",false]] bad 1 log {"name":"trim_mix.asc","size":1234,"frames":1873,"eth":250,"duration":9.995}
 json back: same cats 6
 json not markers: マーカーの JSON ではありません / not a marker JSON file

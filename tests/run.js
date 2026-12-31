@@ -10,7 +10,7 @@ const { ROOT, chromium, T } = require('./lib');
 const args = process.argv.slice(2);
 const update = args.includes('--update');
 const hi = args.indexOf('--html');
-const html = path.resolve(hi >= 0 ? args[hi + 1] : path.join(ROOT, 'Car_COM_Viewer_v2.4.html'));
+const html = path.resolve(hi >= 0 ? args[hi + 1] : path.join(ROOT, 'VehBusLens_v2.4.html'));
 const pick = args.filter((a, i) => !a.startsWith('--') && (hi < 0 || i !== hi + 1));
 const CASES = path.join(__dirname, 'cases'), EXP = path.join(__dirname, 'expected');
 

@@ -1,6 +1,6 @@
 # Ethernet テストデータ
 
-Car COM Viewer の Ethernet タブ（フレーム一覧・SOME/IP・DoIP）を確かめるための、架空のデータです。IP アドレスや VIN はすべて作り物です。
+VehBusLens の Ethernet タブ（フレーム一覧・SOME/IP・DoIP）を確かめるための、架空のデータです。IP アドレスや VIN はすべて作り物です。
 
 | ファイル | 内容 |
 |---|---|
@@ -12,7 +12,7 @@ ASC の Ethernet 行の書式は、実機の CANoe / CANalyzer の出力で確�
 
 ## 手順
 
-1. `Car_COM_Viewer_v2.4.html` を開き、「DB管理」で `eth.arxml` を追加する。「9 件の Ethernet 定義」と出れば読めている。
+1. `VehBusLens_v2.4.html` を開き、「DB管理」で `eth.arxml` を追加する。「9 件の Ethernet 定義」と出れば読めている。
 2. 「ログを開く」で `eth.blf`（または `eth.asc`）を読み込む。
 3. 「Ethernet」タブを開き、上の「フレーム / SOME/IP / DoIP」で表示を切り替える。
 

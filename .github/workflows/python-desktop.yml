@@ -1,8 +1,8 @@
 name: Python desktop smoke test
 on:
   push:
-    branches: [python-desktop, v2.4]
-    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'Car_COM_Viewer_v2.4.html', 'tests/**', 'testdata/**']
+    branches: [python-desktop, v2.4, feature/rename-vehbuslens]
+    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'VehBusLens_v2.4.html', 'tests/**', 'testdata/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,11 @@ jobs:
           sudo apt-get install -y xvfb xauth libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-render-util0 libegl1 libnss3 libasound2t64 fonts-noto-cjk
           python -m pip install -r requirements.txt
       - run: xvfb-run -a -s "-screen 0 1600x1000x24" python -u desktop_smoke.py
+      - name: Settings and browser storage of Car COM Viewer carry over
+        run: |
+          git fetch --depth=1 origin tag v2.4
+          git show v2.4:Car_COM_Viewer_v2.4.html > "$RUNNER_TEMP/old_viewer.html"
+          xvfb-run -a python -u tests/desktop_migration.py "$RUNNER_TEMP/old_viewer.html"
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-preview

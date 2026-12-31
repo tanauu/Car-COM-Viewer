@@ -1,29 +1,50 @@
-# Car COM Viewer Desktop · Python
+<p align="center"><img src="VehBusLens.png" width="96" height="96" alt="VehBusLens icon"></p>
 
-**[Desktop setup and launch instructions](DESKTOP.md#quick-start)** · [Download Python source ZIP](https://github.com/tanauu/Car-COM-Viewer/archive/refs/heads/python-desktop.zip)
+<h1 align="center">VehBusLens</h1>
 
-This branch runs the v2.4 viewer (`Car_COM_Viewer_v2.4.html`) in a PySide6 desktop window. v2.4 adds [event markers](#4-event-markers) and [log trimming](#5-log-trimming--extraction); see [CHANGELOG.md](CHANGELOG.md). The demo and HTML downloads below are the browser editions.
+<h3 align="center">Automotive Network &amp; Signal Analyzer</h3>
 
-**English** · [日本語](README.ja.md)
+<p align="center"><b>See the signals. Understand the vehicle.</b></p>
 
-Open a BLF or ASC log in a desktop browser. Plot signals, pick a moment on the graph, then check the original CAN bytes in the trace. Load DBC or AUTOSAR ARXML definitions, or decode a bit field yourself.
+<p align="center">
+<a href="https://github.com/tanauu/VehBusLens/releases/tag/v2.4"><img src="https://img.shields.io/badge/version-v2.4-0b4a8b" alt="Version v2.4"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2e7d32" alt="MIT License"></a>
+<img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Web-4fb3e8" alt="Platform: Windows, macOS, Web">
+</p>
+
+<p align="center"><b>English</b> · <a href="README.ja.md">日本語</a></p>
+
+VehBusLens is a lightweight, offline automotive network and signal analyzer for CAN, CAN FD and Automotive Ethernet. Open a BLF or ASC log, plot signals, pick a moment on the graph and check the original bytes in the trace. Decode with DBC or AUTOSAR ARXML, or read an undefined bit field yourself.
+
+Formerly known as Car COM Viewer.
 
 ## 1. Online Demo / Download
 
-**[Open the driving demo](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=graph)** · [Download the standalone HTML](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.4/Car_COM_Viewer_v2.4.html) · [v2.4 release](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4) (Windows x64 and macOS downloads, sample files)
+<p align="center"><a href="https://tanauu.github.io/VehBusLens/?lang=en&amp;view=graph"><b>▶ Open the online demo</b></a> — runs in the browser, nothing to install</p>
+
+| Platform | Download | Notes |
+| --- | --- | --- |
+| Windows x64 | [VehBusLens-v2.4-Windows-x64.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-Windows-x64.zip) | Extract and run `VehBusLens/VehBusLens.exe`. Python is not needed |
+| macOS | [VehBusLens-v2.4-macOS.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-macOS.zip) | Extract and open `VehBusLens.app` (needs [uv](https://docs.astral.sh/uv/); see [DESKTOP.md](DESKTOP.md#quick-start)) |
+| Web (one HTML file) | [VehBusLens_v2.4.html](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens_v2.4.html) | Open in Chrome or Edge. Works offline |
+| Sample data | [VehBusLens-v2.4-SampleData.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-SampleData.zip) | Logs, DBC/ARXML, markers and workspaces used in this README |
+
+All files: [v2.4 release](https://github.com/tanauu/VehBusLens/releases/tag/v2.4) · Changes: [CHANGELOG.md](CHANGELOG.md) · Desktop details: [DESKTOP.md](DESKTOP.md)
 
 The demo opens five signals from a synthetic 30-second recording. Each walkthrough link reopens the same recording in a different view. Save work you want to keep as JSON before following another link.
 
 | Goal | How to start |
 | --- | --- |
-| Reproduce the demo locally | Save [drive.asc](https://tanauu.github.io/Car-COM-Viewer/drive.asc), [many.dbc](https://tanauu.github.io/Car-COM-Viewer/many.dbc) and [eth.arxml](https://tanauu.github.io/Car-COM-Viewer/eth.arxml). Open the two databases and the recording in the standalone viewer. |
-| Inspect your own log | Open the downloaded HTML in Chrome or Edge. Drop in your log and use **DB manager** to assign the correct database to each channel. |
+| Reproduce the demo locally | Save [drive.asc](https://tanauu.github.io/VehBusLens/drive.asc), [many.dbc](https://tanauu.github.io/VehBusLens/many.dbc) and [eth.arxml](https://tanauu.github.io/VehBusLens/eth.arxml). Open the two databases and the recording in the standalone viewer. |
+| Inspect your own log | Open the downloaded HTML in Chrome or Edge, or start the desktop app. Drop in your log and use **DB manager** to assign the correct database to each channel. |
 
-Processing runs in your browser. The standalone viewer requests optional Google Fonts when online. For sensitive recordings, use a local copy offline and follow your organization's data rules.
+Processing runs on your computer; logs are never uploaded. The standalone viewer requests optional Google Fonts when online (the desktop app does not). For sensitive recordings, use a local copy offline and follow your organization's data rules.
+
+Files and settings from Car COM Viewer keep working: workspaces, marker JSON/CSV, databases and the language are carried over (see [DESKTOP.md](DESKTOP.md#upgrading-from-car-com-viewer)).
 
 ## 2. Signal Graph Analysis
 
-[Open the graph](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=graph) to compare vehicle speed, engine speed, throttle, gear and brake state on one timeline. Start by comparing engine speed and vehicle speed around a gear change.
+[Open the graph](https://tanauu.github.io/VehBusLens/?lang=en&view=graph) to compare vehicle speed, engine speed, throttle, gear and brake state on one timeline. Start by comparing engine speed and vehicle speed around a gear change.
 
 ![Five signals on the driving timeline with a cursor at 12.500 seconds](docs/screenshots/graph-en.png)
 
@@ -33,7 +54,7 @@ Processing runs in your browser. The standalone viewer requests optional Google 
 
 ## 3. CAN Trace Analysis
 
-At the initial **12.500 s** cursor, select **Show this time in trace** or [open the selected frame](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=trace). The payload of `0x200 Powertrain` on channel 1 is `20 23 09 36 10 82 3B 4F`.
+At the initial **12.500 s** cursor, select **Show this time in trace** or [open the selected frame](https://tanauu.github.io/VehBusLens/?lang=en&view=trace). The payload of `0x200 Powertrain` on channel 1 is `20 23 09 36 10 82 3B 4F`.
 
 ![Trace selection and decoded Powertrain details](docs/screenshots/trace-en.png)
 
@@ -50,7 +71,7 @@ Markers are named, colored points in time: "IG ON", "Brake ON", "CAN Timeout". T
 
 ![Seven event markers on the driving recording and the marker panel](docs/screenshots/markers-en.png)
 
-To try it with the sample files, open `testdata/graph/many.dbc` and `testdata/graph/many.asc`, then choose **Export → Import Markers (JSON / CSV)** and select `testdata/markers/many_markers.json`. Or [open the demo with seven markers](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=markers) and [trim around CAN Timeout](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=trim).
+To try it with the sample files, open `testdata/graph/many.dbc` and `testdata/graph/many.asc`, then choose **Export → Import Markers (JSON / CSV)** and select `testdata/markers/many_markers.json`. Or [open the demo with seven markers](https://tanauu.github.io/VehBusLens/?lang=en&view=markers) and [trim around CAN Timeout](https://tanauu.github.io/VehBusLens/?lang=en&view=trim).
 
 | Add a marker | How |
 | --- | --- |
@@ -116,7 +137,7 @@ Limits:
 
 ## 6. Signal-based Filtering
 
-[Open the filtered graph](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=filter) to find intervals above 100 km/h with the brake off. To reproduce the result, enter this expression in **Signal condition** on the Trace tab and press Enter.
+[Open the filtered graph](https://tanauu.github.io/VehBusLens/?lang=en&view=filter) to find intervals above 100 km/h with the brake off. To reproduce the result, enter this expression in **Signal condition** on the Trace tab and press Enter.
 
 ```text
 VehSpeed > 100 and Brake == 0
@@ -128,7 +149,7 @@ The two intervals run from **4.640 to 8.701 s** and **11.001 to 11.080 s**, tota
 
 ## 7. Custom Signal Decoding
 
-[Open the custom signal editor](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=custom). ID `0x321` has no DBC definition. It carries a copy of vehicle speed every 100 ms so you can check your decoding against a known signal.
+[Open the custom signal editor](https://tanauu.github.io/VehBusLens/?lang=en&view=custom). ID `0x321` has no DBC definition. It carries a copy of vehicle speed every 100 ms so you can check your decoding against a known signal.
 
 | Start bit | Length | Byte order | Sign | Factor | Offset | Name / unit |
 | ---: | ---: | --- | --- | ---: | ---: | --- |
@@ -140,7 +161,7 @@ Add the signal to the graph and compare it with `VehSpeed`, sampled every 10 ms.
 
 ## 8. CAN Statistics & Bus Load
 
-[Open ID statistics](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=stats) to compare frame intervals and jitter by channel and identifier. Click a row to isolate that ID in the trace. Channel 2 carries 12-byte CAN FD frames on `0x420`.
+[Open ID statistics](https://tanauu.github.io/VehBusLens/?lang=en&view=stats) to compare frame intervals and jitter by channel and identifier. Click a row to isolate that ID in the trace. Channel 2 carries 12-byte CAN FD frames on `0x420`.
 
 Select a 10 ms, 100 ms or 1 s window to compare bus load. Estimates depend on nominal and FD data bit rates. Check both against the recording setup.
 
@@ -153,7 +174,7 @@ Select a 10 ms, 100 ms or 1 s window to compare bus load. Estimates depend on no
 
 ## 9. Workspace Management
 
-[Open the save dialog](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=workspace) or select **Export → Save work to a file…**. The JSON stores signal selections, the time range, cursors, filters and database assignments.
+[Open the save dialog](https://tanauu.github.io/VehBusLens/?lang=en&view=workspace) or select **Export → Save work to a file…**. The JSON stores signal selections, the time range, cursors, filters and database assignments.
 
 - Database contents are excluded by default. Include them only when the recipient may receive the original definitions.
 - Use **Open a work file**, then reopen the original log and any required databases. The JSON does not contain the recording.
@@ -168,7 +189,7 @@ Select a 10 ms, 100 ms or 1 s window to compare bus load. Estimates depend on no
 
 ## 10. Export Functions
 
-[Open the export menu](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=export). To create a smaller log, filter the trace to ID `200`, export it as ASC and reopen the result.
+[Open the export menu](https://tanauu.github.io/VehBusLens/?lang=en&view=export). To create a smaller log, filter the trace to ID `200`, export it as ASC and reopen the result.
 
 | Content | Formats |
 | --- | --- |
@@ -195,10 +216,10 @@ Select a 10 ms, 100 ms or 1 s window to compare bus load. Estimates depend on no
 
 | View | Try it in the recording |
 | --- | --- |
-| [UDS / OBD](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=diag) | Compare the OBD speed request at 2.006 s with the VIN request at 12.506 s. The latter receives NRC `0x78`, followed by a reassembled ISO-TP positive response at 12.726 s. |
-| [Extended ID](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=ext) | Inspect `18FEF180`. The J1939-style breakdown shows PGN `FEF1` and source address `80`. Filter by PGN, SA or DA. |
-| [SOME/IP](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=eth) | Select `1234.8001` to inspect VehicleSpeed decoded with ARXML. This synthetic signal is independent of the CAN speed signal. |
-| [DoIP](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=doip) | Compare requests, replies and acknowledgements. Use **Decode report** to investigate records that could not be decoded. |
+| [UDS / OBD](https://tanauu.github.io/VehBusLens/?lang=en&view=diag) | Compare the OBD speed request at 2.006 s with the VIN request at 12.506 s. The latter receives NRC `0x78`, followed by a reassembled ISO-TP positive response at 12.726 s. |
+| [Extended ID](https://tanauu.github.io/VehBusLens/?lang=en&view=ext) | Inspect `18FEF180`. The J1939-style breakdown shows PGN `FEF1` and source address `80`. Filter by PGN, SA or DA. |
+| [SOME/IP](https://tanauu.github.io/VehBusLens/?lang=en&view=eth) | Select `1234.8001` to inspect VehicleSpeed decoded with ARXML. This synthetic signal is independent of the CAN speed signal. |
+| [DoIP](https://tanauu.github.io/VehBusLens/?lang=en&view=doip) | Compare requests, replies and acknowledgements. Use **Decode report** to investigate records that could not be decoded. |
 
 <details>
 <summary>View diagnostic traffic and Ethernet details</summary>
@@ -211,7 +232,7 @@ Select a 10 ms, 100 ms or 1 s window to compare bus load. Estimates depend on no
 
 ## 13. Automatic Anomaly Detection
 
-[Review flagged events](https://tanauu.github.io/Car-COM-Viewer/?lang=en&view=anom) and cross-check the negative response `7F 22 31` at 20.026 s against Diagnostics. This optional view also flags gaps and timeouts. Verify findings against the trace. Identical SOME/IP identifiers and addresses across channels can be matched together, and a late StopOffer can hide an earlier TTL expiry.
+[Review flagged events](https://tanauu.github.io/VehBusLens/?lang=en&view=anom) and cross-check the negative response `7F 22 31` at 20.026 s against Diagnostics. This optional view also flags gaps and timeouts. Verify findings against the trace. Identical SOME/IP identifiers and addresses across channels can be matched together, and a late StopOffer can hide an earlier TTL expiry.
 
 ## 14. License
 

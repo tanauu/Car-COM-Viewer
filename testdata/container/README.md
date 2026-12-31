@@ -1,6 +1,6 @@
 # Container PDU テストデータ
 
-Car COM Viewer の Container PDU（AUTOSAR CONTAINER-I-PDU）対応を確かめるための、架空のデータです。
+VehBusLens の Container PDU（AUTOSAR CONTAINER-I-PDU）対応を確かめるための、架空のデータです。
 
 | ファイル | 内容 |
 |---|---|
@@ -9,7 +9,7 @@ Car COM Viewer の Container PDU（AUTOSAR CONTAINER-I-PDU）対応を確かめ�
 
 ## 手順
 
-1. `Car_COM_Viewer_v2.4.html` を開き、「DB管理」で `cont.arxml` を追加して Ch1 に割り当てる。「3 msg · 8 信号」と出れば読めている。
+1. `VehBusLens_v2.4.html` を開き、「DB管理」で `cont.arxml` を追加して Ch1 に割り当てる。「3 msg · 8 信号」と出れば読めている。
 2. 「ログを開く」で `cont.asc` を読み込む。
 3. グラフ画面の「信号を追加」で、メッセージと信号（「PDU名 › 信号名」）を選んで追加する。
 

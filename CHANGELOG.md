@@ -1,6 +1,20 @@
 # Changelog / 変更履歴
 
-## v2.4 — Event markers and log trimming / イベントマーカーとログの切り出し
+## v2.4 — Renamed to VehBusLens / 製品名を VehBusLens に変更
+
+Car COM Viewer has been renamed to **VehBusLens** — Automotive Network & Signal Analyzer. Analysis features, file formats and the icon are unchanged.
+製品名を Car COM Viewer から **VehBusLens** に変えました。解析機能・ファイル形式・アイコンは変わりません。
+
+- Files / ファイル名: `Car_COM_Viewer_v2.4.html` → `VehBusLens_v2.4.html`, `CarCOMViewer.exe` → `VehBusLens.exe`, `Car COM Viewer.app` → `VehBusLens.app`, icons `CarCOMViewer.*` → `VehBusLens.*`. Downloads `VehBusLens-v2.4-Windows-x64.zip`, `VehBusLens-v2.4-macOS.zip`, `VehBusLens-v2.4-SampleData.zip`.
+- Header: icon, **VehBusLens**, `v2.4` and the subtitle (hidden on narrow screens). Title "VehBusLens v2.4", or "VehBusLens v2.4 — <log>" with a log, in the browser, Windows and macOS.
+  ヘッダーにアイコン・名前・版・副題（狭い画面では副題を隠す）。題名は「VehBusLens v2.4」、ログを開くと「VehBusLens v2.4 — ファイル名」。
+- Windows: version resource (ProductName, FileDescription, OriginalFilename, InternalName), AppUserModelID `tanauu.VehBusLens`. macOS: bundle `io.github.tanauu.vehbuslens`, menu bar name VehBusLens, log in `~/Library/Logs/VehBusLens`.
+- Compatibility / 互換: workspaces and marker JSON/CSV written by Car COM Viewer open unchanged; new files say VehBusLens with the same format version. The desktop app copies the Car COM Viewer settings and browser storage once on its first start, without changing or deleting them (see [DESKTOP.md](DESKTOP.md#upgrading-from-car-com-viewer)).
+  旧名の作業ファイル・マーカーをそのまま開ける。デスクトップ版は初回起動時に Car COM Viewer の設定と保存領域を一度だけコピー（元は消さない）。
+- Web page: `<meta name="application-name">`, description and Open Graph tags. Repository `tanauu/VehBusLens`, demo <https://tanauu.github.io/VehBusLens/>.
+- Tests: `tests/cases/rename.js`, `tests/desktop_migration.py` (Linux, Windows and macOS in CI); old-name marker files kept in `testdata/markers/legacy/`.
+
+## v2.4 — Event markers and log trimming / イベントマーカーとログの切り出し (as Car COM Viewer)
 
 Web (`Car_COM_Viewer_v2.4.html`), Windows x64 and macOS. Japanese and English. Works offline; no new external dependencies.
 
@@ -74,4 +88,4 @@ See [docs/v2.4.md](docs/v2.4.md#known-limitations--既知の制限).
 
 ## v2.3 and earlier / v2.3 以前
 
-See the [releases](https://github.com/tanauu/Car-COM-Viewer/releases) and [docs/v2.3.md](docs/v2.3.md).
+See the [releases](https://github.com/tanauu/VehBusLens/releases) and [docs/v2.3.md](docs/v2.3.md).
