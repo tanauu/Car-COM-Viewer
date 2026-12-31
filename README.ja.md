@@ -1,4 +1,8 @@
-# Car COM Viewer
+# Car COM Viewer Desktop · Python
+
+**[Python版の起動方法](DESKTOP.md#起動方法)** · [Python版ソースZIP](https://github.com/tanauu/Car-COM-Viewer/archive/refs/heads/python-desktop.zip)
+
+このブランチではv2.3をPySide6の専用ウィンドウで開けます。以下のオンラインデモとHTMLの配布リンクはブラウザ版です。
 
 [English](README.md) · **日本語**
 

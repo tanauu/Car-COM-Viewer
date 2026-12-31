@@ -1,4 +1,8 @@
-# Car COM Viewer
+# Car COM Viewer Desktop · Python
+
+**[Desktop setup and launch instructions](DESKTOP.md#quick-start)** · [Download Python source ZIP](https://github.com/tanauu/Car-COM-Viewer/archive/refs/heads/python-desktop.zip)
+
+This branch runs the v2.3 viewer in a PySide6 desktop window. The demo and HTML downloads below are the browser editions.
 
 **English** · [日本語](README.ja.md)
 
