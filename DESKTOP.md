@@ -2,6 +2,20 @@
 
 [日本語](#起動方法) · [English](#quick-start) · [Download ZIP](https://github.com/tanauu/Car-COM-Viewer/archive/refs/heads/python-desktop.zip)
 
+## Windows x64 ポータブル版
+
+Pythonをインストールせずに使う場合は、GitHubにログインし、[Windowsビルド一覧](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml)で成功した実行を開いてください。Artifacts から **Car-COM-Viewer-v2.3-Windows-x64** をダウンロードします。ソースコードのZIPとは別です。
+
+1. ZIPを右クリックして「すべて展開」を選びます。
+2. 展開したフォルダの **CarCOMViewer.exe** を起動します。同じ場所にある `_internal` は移動しないでください。
+3. DB管理で `_internal/testdata/graph/many.dbc` を追加し、`_internal/testdata/graph/many.asc` を開くと動作を確認できます。
+
+このビルドは未署名です。GitHub Actionsの成果物には保存期限があります。
+
+## Windows x64 portable build
+
+Sign in to GitHub and open a successful [Windows build](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml). Under Artifacts, download **Car-COM-Viewer-v2.3-Windows-x64**. Extract the entire ZIP and run **CarCOMViewer.exe** next to its `_internal` folder. The sample files are under `_internal/testdata`. This unsigned build includes Python and Qt. Build artifacts expire.
+
 ## 起動方法
 
 Python 3.12（64ビット）を推奨します。ZIPを展開し、`app.py` のあるフォルダでターミナルを開いてください。初回はPySide6とQt WebEngineをダウンロードします。
@@ -13,6 +27,10 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
+
+### macOSでFinderから起動する場合
+
+uv と Python 3.12 を利用できるMacでは、プロジェクト直下で一度だけ `python3 make_macos_app.py` を実行します。作成された `CarCOMViewer.app` をダブルクリックしてください。Dockにも追加できます。アプリにはその時点のソースをコピーします。更新時は出力先を指定して新しいアプリを作成できます。例は `python3 make_macos_app.py ViewerNew.app` です。初回の依存パッケージ取得にはインターネット接続が必要です。
 
 ### macOS / Linux
 
