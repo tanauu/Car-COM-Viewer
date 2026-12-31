@@ -7,7 +7,7 @@ if (!app.includes(marker)) throw Error('Viewer initialization changed');
 const start = `
 window.addEventListener('load', async () => {
   const sample = (b64, name) => new File([Uint8Array.from(atob(b64), c=>c.charCodeAt(0))], name);
-  await loadDbc([sample('${data('dbc')}', 'many.dbc')]);
+  await loadDbc([sample('${data('dbc')}', 'many.dbc')], {quiet:true});
   await loadLog(sample('${data('asc')}', 'many.asc'));
   if (!S || FILE !== 'many.asc') return;
   sampleDbc = true;
