@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/drive-demo.yml'
       - 'scripts/drive-*.cjs'
+      - 'testdata/graph/many.*'
+      - 'testdata/ethernet/eth.*'
 permissions:
   contents: read
 concurrency: drive-demo
@@ -43,8 +45,8 @@ jobs:
           name: drive-demo
           path: built
       - run: |
-          cp built/index.html built/graph-{en,ja}.png built/trace-{en,ja}.png .
-          git add index.html graph-{en,ja}.png trace-{en,ja}.png
+          cp built/index.html built/*.png built/drive.asc built/many.dbc built/eth.arxml .
+          git add index.html *-en.png *-ja.png drive.asc many.dbc eth.arxml
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh CAN graph and trace demo'
           git push origin HEAD:gh-pages
