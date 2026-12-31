@@ -76,6 +76,13 @@ jobs:
           app="$GITHUB_WORKSPACE/Car COM Viewer.app"
           rm -f "$app/Contents/Resources/launch-ok"
           mkdir -p "$HOME/Library/Logs/Car COM Viewer"; : > "$HOME/Library/Logs/Car COM Viewer/launcher.log"
+          # If start-up hangs, Python prints where it is waiting (into the launcher log).
+          python - "$app/Contents/Resources/app.py" <<'PY'
+          import sys
+          from pathlib import Path
+          f = Path(sys.argv[1])
+          f.write_text("import faulthandler; faulthandler.dump_traceback_later(45)\n" + f.read_text())
+          PY
           open -n "$app"
           for i in {1..90}; do
             if test -f "$app/Contents/Resources/launch-ok"; then
@@ -86,4 +93,7 @@ jobs:
           done
           echo '--- launcher.log'; cat "$HOME/Library/Logs/Car COM Viewer/launcher.log" || true
           echo '--- processes'; ps -axo pid,etime,command | grep -i -E 'CarCOMViewer|uv |python|QtWebEngine|osascript' | grep -v grep || true
+          for pid in $(pgrep -f 'MacOS/Python app[.]py'); do
+            echo "--- native stack of $pid"; sample "$pid" 2 -file "$RUNNER_TEMP/sample.txt" >/dev/null 2>&1 && sed -n '1,120p' "$RUNNER_TEMP/sample.txt"
+          done
           exit 1
