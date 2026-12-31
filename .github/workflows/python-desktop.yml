@@ -1,0 +1,28 @@
+name: Python desktop smoke test
+on:
+  push:
+    branches: [python-desktop]
+    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'Car_COM_Viewer_v2.3.html']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-render-util0 libegl1 libnss3 libasound2t64 fonts-noto-cjk
+          python -m pip install -r requirements.txt
+      - run: xvfb-run -a -s "-screen 0 1600x1000x24" python -u desktop_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-preview
+          path: desktop-test.png
