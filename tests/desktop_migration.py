@@ -132,6 +132,9 @@ def main():
     storage, report = host.migrate(app)
     check("migration report", "2 settings" in report and "browser storage" in report and storage is None, report)
     s = QSettings()
+    s.setFallbacksEnabled(False)
+    check("only the application's own settings copied", sorted(k for k in s.allKeys() if not k.startswith("migration/")) == ["geometry", "lastExport"],
+          ", ".join(sorted(s.allKeys()))[:200])
     check("settings copied", s.value("lastExport") == str(tmp) and bytes(s.value("geometry")) == b"old-geometry")
     profile = QWebEngineProfile(host.PROFILE, app)
     check("new profile uses the copied folder",

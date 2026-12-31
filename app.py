@@ -143,11 +143,15 @@ def migrate(app, old_name=OLD_APP_NAME, old_profile=OLD_PROFILE, new_profile=PRO
     Nothing of the old name is changed or deleted. Settings are copied only when the new
     name has none yet, browser storage only when its new folder does not exist. If copying
     fails, the old folder is used where it is. Returns (storage path or None, report)."""
+    # Only the application's own settings: on macOS the fallbacks would add the
+    # system-wide defaults (NSGlobalDomain), which must neither be copied nor count as "set".
     new = QSettings()
+    new.setFallbacksEnabled(False)
     if new.value("migration/done"):
         return new.value("migration/storage") or None, "already migrated"
     report = []
     old = QSettings(app.organizationName(), old_name)
+    old.setFallbacksEnabled(False)
     keys = [k for k in old.allKeys() if not k.startswith("migration/")]
     if keys and not new.allKeys():
         for key in keys:
