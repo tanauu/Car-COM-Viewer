@@ -6,7 +6,7 @@ filters: fId=300 fCh= fDir= fTyp= fData= fCond=Speed > 150 eId= ePgn= dIds=7E0 d
 count: 1,482 / 3,000 件
 graph: ⋮⋮ Engine.Speed 線 × / (hidden) ⋮⋮ Engine.Rpm 線 × / ⋮⋮ Ch1 バス負荷 線 × / ⋮⋮ Engine.Flag 線 ×
 range: 10.000 〜 12.000
-cursors: カーソル A 10.521930 s B 11.166667 s Δt 644.7 ms（1/Δt 1.55102 Hz） 表をコピー B を消す
+cursors: カーソル A 10.521930 s B 11.166667 s Δt 644.7 ms（1/Δt 1.55102 Hz） 表を隠す ▴ 表をコピー B を消す
 stored: files=[many.dbc, long.dbc] state=dbs[many.dbc, long.dbc]
 dialog: 作業をファイルに保存 グラフの信号・フィルタ・表示範囲などを保存します。DB（DBC・ARXML）の中身も入れると、ファイルだけで同じ画面を再現できますが、DB の原本を渡すのと同じになります。 many.dbc 1.4 KB long.dbc 0.2 KB DB の中身を入れない 人に渡すとき。開く人が同じ DB を自分で読み込むと、Ch と順番が当てはまります DB の中身を入れる 自分の別の PC へ移すときなど。渡す相手が DB の原本を受け取ってよいか確かめてください キャンセル 保存
 esc closes: none
@@ -32,7 +32,7 @@ filters: fId=300 fCh= fDir= fTyp= fData= fCond=Speed > 150 eId= ePgn= dIds=7E0 d
 count: 1,482 / 3,000 件
 graph: ⋮⋮ Engine.Speed 線 × / (hidden) ⋮⋮ Engine.Rpm 線 × / ⋮⋮ Ch1 バス負荷 線 × / ⋮⋮ Engine.Flag 線 ×
 range: 10.000 〜 12.000
-cursors: カーソル A 10.521930 s B 11.166667 s Δt 644.7 ms（1/Δt 1.55102 Hz） 表をコピー B を消す
+cursors: カーソル A 10.521930 s B 11.166667 s Δt 644.7 ms（1/Δt 1.55102 Hz） 表を隠す ▴ 表をコピー B を消す
 same as before: yes
 banner: (no banner)
 other log: 4,800 件を N 秒で読込 / グラフの信号 1 件を引き継ぎ（3 件はこのログになし）

@@ -28,7 +28,7 @@ Processing runs in your browser. The standalone viewer requests optional Google 
 ![Five signals on the driving timeline with a cursor at 12.500 seconds](docs/screenshots/graph-en.png)
 
 - Click to place the cursor, drag over an interval to zoom in and double-click to fit the full recording.
-- Choose **Place B** to inspect the minimum, maximum and mean between two cursors.
+- Choose **Place B** to inspect the minimum, maximum and mean between two cursors. **Hide table ▴** folds the table away and keeps cursor B; the choice is remembered.
 - Type `Torque` in **Search signals** and select the result. Drag signals to reorder them or switch between lines and state bands.
 
 ## 3. CAN Trace Analysis

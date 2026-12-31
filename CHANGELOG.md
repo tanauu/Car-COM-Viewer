@@ -63,6 +63,8 @@ Web (`Car_COM_Viewer_v2.4.html`), Windows x64 and macOS. Japanese and English. W
 
 - `Car_COM_Viewer_v2.3.html` → `Car_COM_Viewer_v2.4.html`. Workspaces from v2.3 open unchanged (no markers).
   v2.3の作業ファイルはそのまま開ける（マーカーなし）。
+- The A–B statistics table under the graph can be folded with **Hide table ▴** while cursor B stays; the choice is remembered.
+  グラフの下の A–B 区間の表を「表を隠す ▴」でたためる（B は残る。状態は記憶）。
 - The graph toolbar has **Add Marker**, **Markers** and **Trim Log**. The marker strip above the lanes appears only when there are markers.
   グラフの上に「マーカー追加」「マーカー管理」「ログ切り出し」。段の上のマーカーの帯は、マーカーがあるときだけ表示。
 
