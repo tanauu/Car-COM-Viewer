@@ -1,43 +1,47 @@
 # Car COM Viewer
 
-[English](README.md) · **日本語** · [リリース](https://github.com/tanauu/Car-COM-Viewer/releases) · [MIT](LICENSE)
+[English](README.md) · **日本語** · [v2.3](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.3) · [MIT](LICENSE)
 
-CANと車載Ethernetの記録をブラウザで解析できます。BLF・ASCのトレース表示、DBC・AUTOSAR ARXMLを使った波形表示、診断応答の確認に対応しています。インストールやCANインターフェースは不要です。
+ブラウザでBLF・ASCログを開き、DBCやARXMLでデコードした信号をグラフに表示します。波形で気になる時刻を選ぶと、トレースで元のCANフレームと物理値を照合できます。
 
-**[ブラウザでデモを試す](https://tanauu.github.io/Car-COM-Viewer/)** · [通常版をダウンロード](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_v2.3.html) · [オフラインデモ](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_demo.html)
+**[オンラインデモを開く](https://tanauu.github.io/Car-COM-Viewer/)**　｜　[通常版をダウンロード](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_v2.3.html)　｜　[サンプルASC](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/testdata/graph/many.asc)・[DBC](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/testdata/graph/many.dbc)
 
-デモは架空の通信ログを自動で開きます。「異常検出」タブの数字は情報を除いた18行、一覧は情報を含む19行です。
+## 1. グラフで信号の変化を比べる
 
-![異常検出の一覧とDoIPの拒否応答の詳細](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/anomalies-ja.png)
+デモでは30秒間・4,800フレームの架空の走行ログを読み込み、車速、エンジン回転数、スロットル開度、ギア、ブレーキを同じ時間軸に並べています。
 
-## ログを開く
+![車速と回転数、スロットル開度、ギア、ブレーキを同じ時間軸で表示したグラフ](docs/screenshots/graph-ja.png)
 
-1. [v2.3のHTMLをダウンロード](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/Car_COM_Viewer_v2.3.html)し、保存したファイルをPCのChromeまたはEdgeで開きます。国旗ボタンで日本語と英語を切り替えられます。
-2. ログを画面にドロップします。CAN信号の波形を見るときはDBCまたはARXMLも追加し、「DB管理」で対象チャンネルを確認します。
-3. 「異常検出」で気になる行を選ぶと、詳細から元のフレームへ移動できます。
+- 波形をクリックするとカーソルが移動します。範囲をドラッグすると拡大し、「全体表示」で元に戻ります。
+- 「B を置く」で2本目のカーソルを追加し、区間内の最小値・最大値・平均値を確認できます。
+- 「信号を検索」に `Torque` と入力して候補を選ぶと、トルクも比較できます。
 
-解析処理はブラウザ内で行います。通常版はオンライン時にGoogle Fontsを読み込みます。機密ログは社内規定に従ってオフラインで扱ってください。設定や保存した作業内容がブラウザに残ることがあります。
+## 2. トレースで元のデータを確かめる
 
-## サンプルで応答遅延を見分ける
+デモを開いた直後のカーソルは **12.500秒** です。「この時刻をトレースで」を押すと、Ch 1の `0x200 Powertrain` が選択されます。カーソルを動かした後は、トレースの「時刻へ」に `12.5` と入力してEnterを押してください。
 
-[架空のASCログ](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/testdata/ethernet_anomaly/eth_anomaly.asc)または[同じ内容のBLF](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/testdata/ethernet_anomaly/eth_anomaly.blf)を開きます。DBは不要です。「異常検出」で絞り込みを解除し、応答待ちを順に5秒、5秒、1秒にすると、**エラー3行・警告15行・情報1行の計19行**が表示されます。
+![トレースで選択したPowertrainフレームとデコードした信号](docs/screenshots/trace-ja.png)
 
-| 時刻 | 確認する行 | 読み取れること |
-| --- | --- | --- |
-| 1.003秒 | `1234.0001` | サーバーが `E_NOT_READY` を返しています。 |
-| 2.100秒 | `1234.0004` | 要求から1秒以内に応答がありません。 |
-| 3.601秒 | DoIP `1001→0E80` | 「Ethernet タブで表示」で宛先に到達できないことを示すNACK 06を確認できます。 |
+このフレームのデータは `20 23 09 36 10 82 3B 4F` です。DBCの定義に従って先頭から2バイトずつをリトルエンディアンで読むと、グラフの値と照合できます。
 
-「SOME/IP 応答待ち」を2秒にすると、`1234.0004` の警告が消えて計18行になります。応答が遅れた例です。一方、`1234.0002` の未応答2件は1行にまとまって残ります。設定は保存されるので確認後に1秒へ戻してください。
+| 信号 | データ | raw値 | 物理値 |
+| --- | --- | ---: | ---: |
+| VehSpeed | `20 23` | 8992 | 89.92 km/h |
+| EngRpm | `09 36` | 13833 | 3458.25 rpm（画面表示は3458.3） |
 
-[サンプルの構成](testdata/ethernet_anomaly/README.md) · [期待結果](tests/expected/ethanom.txt)
+ID欄に `200` を入力すると、このメッセージだけを追えます。上下キーで前後のフレームを選び、詳細欄の `OilP` の「グラフ」を押すと油圧の波形も追加できます。
 
-<details>
-<summary>Ethernetタブで元フレームを確認する画面</summary>
+## 手元のログを解析する
 
-![Ethernetのフレーム詳細](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/ethernet-ja.png)
+1. 通常版のHTMLを保存して、PCのChromeまたはEdgeで開きます。インストールは不要です。
+2. BLFまたはASCをドロップします。DBがなくても時刻、ID、データをトレースで確認できます。
+3. DBCまたはARXMLを追加し、「DB管理」でチャンネルを確認します。トレースの信号詳細やグラフの検索欄から、表示する信号を選びます。
 
-</details>
+解析はブラウザ内で行います。通常版はオンライン時にGoogle Fontsを読み込みます。機密ログは社内規定に従ってオフラインで扱ってください。設定や作業内容がブラウザに残る場合があります。
+
+### 補助機能
+
+「異常検出」では通信の途切れや応答遅延の候補を探せます。[Ethernetの解析例](testdata/ethernet_anomaly/README.md)も用意しています。
 
 ## 対応形式・プロトコル
 
@@ -55,6 +59,6 @@ CANと車載Ethernetの記録をブラウザで解析できます。BLF・ASCの
 
 ## デモと開発
 
-リポジトリ直下で `node scripts/build-demo.cjs` を実行し、`_site/index.html` を開くと、架空ログを組み込んだデモを試せます。[リリースノート](docs/v2.3.md) · [回帰テスト](tests/README.md)
+リポジトリ直下で `node scripts/drive-demo.cjs` を実行し、`_site/index.html` を開くと、架空ログを組み込んだデモを試せます。[リリースノート](docs/v2.3.md) · [回帰テスト](tests/README.md)
 
 [MITライセンス](LICENSE) © 2026 tanauu

@@ -1,41 +1,47 @@
 # Car COM Viewer
 
-**English** · [日本語](README.ja.md) · [Releases](https://github.com/tanauu/Car-COM-Viewer/releases) · [MIT](LICENSE)
+**English** · [日本語](README.ja.md) · [v2.3](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.3) · [MIT](LICENSE)
 
-Inspect CAN and Automotive Ethernet recordings in a desktop browser. Open a Vector BLF or ASC file, plot signals from DBC or AUTOSAR ARXML, and follow a diagnostic timeout back to its frame. No installation or CAN interface is required.
+Plot signals from a BLF or ASC recording in a desktop browser. Pick a point on the graph and inspect the corresponding CAN frame, raw bytes and decoded values in the trace.
 
-**[Try the live demo](https://tanauu.github.io/Car-COM-Viewer/)** · [Download v2.3](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_v2.3.html) · [Offline demo](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_demo.html)
+**[Try the live demo](https://tanauu.github.io/Car-COM-Viewer/)** · [Download the viewer](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/Car_COM_Viewer_v2.3.html) · [Sample ASC](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/testdata/graph/many.asc) · [Matching DBC](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/testdata/graph/many.dbc)
 
-The demo opens a synthetic log. The Anomalies badge counts 18 errors and warnings. The table also includes one informational row.
+## 1. Compare signals on the graph
 
-![Anomalies and DoIP refusal details](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/anomalies-en.png)
+The demo loads 4,800 synthetic frames over 30 seconds. Vehicle speed, engine speed, throttle, gear and brake state share a time axis.
 
-## Start with a recording
+![Vehicle speed, engine speed, throttle, gear and brake state on a shared timeline](docs/screenshots/graph-en.png)
 
-1. [Download the v2.3 HTML file](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/Car_COM_Viewer_v2.3.html) and open the saved file in Chrome or Edge. Use the flag button to switch from Japanese to English.
-2. Drop a log onto the window. For CAN signal plots, also drop the matching DBC or ARXML and check channel assignments in the database panel.
-3. Inspect the trace or open **Anomalies**. Select a finding to see its details and jump to the underlying frames.
+- Click a waveform to move the cursor. Drag across an interval to zoom in.
+- Add cursor B to compare the minimum, maximum and mean across an interval.
+- Search for `Torque` and select the result to add another signal.
 
-Log processing runs locally. The original HTML requests optional Google Fonts when online. For sensitive logs, use a local copy offline and follow your organization's data rules. Browser settings and saved workspaces may persist between sessions.
+## 2. Check the original frame in the trace
 
-## Try the Ethernet example
+The demo starts at **12.500 s**. Click **Show this time in trace** to select `0x200 Powertrain` on channel 1. If you moved the cursor, enter `12.5` in the trace time field and press Enter.
 
-Use the [synthetic ASC](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/testdata/ethernet_anomaly/eth_anomaly.asc) or [equivalent BLF](https://github.com/tanauu/Car-COM-Viewer/raw/refs/heads/canalizer/testdata/ethernet_anomaly/eth_anomaly.blf). No database is needed. With all filters cleared and wait times of 5, 5 and 1 seconds, **Anomalies** shows 19 grouped findings (3 errors, 15 warnings, 1 informational).
+![Powertrain frame selected in the trace with decoded signals](docs/screenshots/trace-en.png)
 
-| Time | What to inspect | Interpretation |
-| --- | --- | --- |
-| 1.003 s | `1234.0001` | The server replied with `E_NOT_READY`. |
-| 2.100 s | `1234.0004` | The reply missed the one-second deadline. |
-| 3.601 s | DoIP `1001→0E80` | Select **Show in the Ethernet tab** to inspect NACK 06 (target unreachable). |
+The payload is `20 23 09 36 10 82 3B 4F`. Read the first two pairs of bytes as little-endian integers and apply the DBC scale factors to check the graph.
 
-Change **SOME/IP wait** to 2 seconds. The row for `1234.0004` disappears and 18 rows remain. The two unanswered requests for `1234.0002` still share one row. Reset the wait to 1 second when finished. [Fixture details](testdata/ethernet_anomaly/README.md) · [Expected results](tests/expected/ethanom.txt)
+| Signal | Bytes | Raw | Physical value |
+| --- | --- | ---: | ---: |
+| VehSpeed | `20 23` | 8992 | 89.92 km/h |
+| EngRpm | `09 36` | 13833 | 3458.25 rpm (displayed as 3458.3) |
 
-<details>
-<summary>Inspect the original frame in the Ethernet tab</summary>
+Enter `200` in the ID filter and use the arrow keys to compare successive frames. Click **Graph** beside `OilP` in the details panel to plot oil pressure.
 
-![Ethernet frame details](https://github.com/tanauu/Car-COM-Viewer/releases/download/v2.3/ethernet-en.png)
+## Open your own recording
 
-</details>
+1. Save the standalone HTML file and open it in Chrome or Edge. No installation is required. Use the flag button to switch languages.
+2. Drop a BLF or ASC file into the window. The trace shows timestamps, IDs and data even without a database.
+3. Add a DBC or ARXML, check its channel assignment, then choose signals from the trace details or the graph search box.
+
+Processing runs locally. The standard viewer requests optional Google Fonts when online. For sensitive logs, use a local copy offline and follow your organization's data rules. Settings and workspaces may persist in the browser.
+
+### Optional checks
+
+Use **Anomalies** to flag message gaps or delayed responses for investigation. See the [Ethernet example](testdata/ethernet_anomaly/README.md).
 
 ## Format and protocol coverage
 
@@ -53,6 +59,6 @@ Change **SOME/IP wait** to 2 seconds. The row for `1234.0004` disappears and 18 
 
 ## Demo and development
 
-Run `node scripts/build-demo.cjs` from the repository root and open `_site/index.html` for a self-contained example using only synthetic data. [Release notes](docs/v2.3.md) · [Regression tests](tests/README.md)
+Run `node scripts/drive-demo.cjs` from the repository root and open `_site/index.html` for a self-contained example using only synthetic data. [Release notes](docs/v2.3.md) · [Regression tests](tests/README.md)
 
 [MIT License](LICENSE) © 2026 tanauu
