@@ -30,7 +30,14 @@ py -3.12 -m venv .venv
 
 ### macOSでFinderから起動する場合
 
-[v2.4 リリース](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4)の **Car-COM-Viewer-v2.4-macOS.zip**（[macOSの検証ビルド](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/macos-test.yml)の Artifacts と同じ）は、下の手順で作るアプリと同じものです。展開して「Car COM Viewer.app」をダブルクリックします。未署名のため、初回は右クリック→「開く」を選んでください。[uv](https://docs.astral.sh/uv/) のインストールが必要で、初回起動時に uv が Python と依存パッケージを取得します。
+[v2.4 リリース](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4)の **Car-COM-Viewer-v2.4-macOS.zip**（[macOSの検証ビルド](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/macos-test.yml)の Artifacts と同じ）は、下の手順で作るアプリと同じものです。展開して「Car COM Viewer.app」をダブルクリックします。[uv](https://docs.astral.sh/uv/) のインストールが必要で、初回起動時に uv が Python と依存パッケージを取得します。
+
+このアプリはAppleの開発者署名・公証を受けていないため、ダウンロードしたものを初めて開くと「Appleは、“Car COM Viewer.app”にMacに損害を与えたり、プライバシーを侵害する可能性のあるマルウェアが含まれていないことを検証できませんでした。」と表示されます。「完了」を押してから、次のどちらかで開いてください。
+
+- **システム設定から（macOS 15以降はこの方法）**: 「システム設定」→「プライバシーとセキュリティ」を開き、下の「セキュリティ」にある「“Car COM Viewer.app”は開いていません」の「このまま開く」を押します。Macのパスワード（またはTouch ID）を入力し、もう一度表示される確認で「このまま開く」を選びます。2回目からは普通に起動します。macOS 14以前は、アプリを右クリック→「開く」でも開けます。
+- **ターミナルから**: アプリを置いたフォルダで `xattr -dr com.apple.quarantine "Car COM Viewer.app"` を実行してから、ダブルクリックします。ダウンロードの印（隔離属性）を消すだけで、アプリの中身は変えません。
+
+ZIPの中身は、このリポジトリの `make_macos_app.py` が作るものと同じです（起動用のシェルスクリプト、`app.py`、HTML、アイコン）。気になる場合は、下の方法で自分のMacでアプリを作ると、ダウンロードしたものではないためこの表示は出ません。
 
 
 uv と Python 3.12 を利用できるMacでは、プロジェクト直下で一度だけ `python3 make_macos_app.py` を実行します。作成された `CarCOMViewer.app` をダブルクリックしてください。Dockにも追加できます。アプリにはその時点のソースをコピーします。更新時は出力先を指定して新しいアプリを作成できます。例は `python3 make_macos_app.py ViewerNew.app` です。初回の依存パッケージ取得にはインターネット接続が必要です。
@@ -88,7 +95,7 @@ The Python window hosts the unchanged v2.4 HTML/JavaScript engine in Qt WebEngin
 
 v2.4 event markers and **Trim Log** work as in the browser ([README](README.md#4-event-markers)). Trimmed BLF, ASC, CSV and ZIP files and marker files are saved through the system save dialog; the input log is never overwritten. After a trim, **Open the folder** shows the file in Explorer or Finder. With **one file per range**, each file gets its own save dialog, so use ZIP for many ranges.
 
-**Car-COM-Viewer-v2.4-macOS.zip** in the [v2.4 release](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4) contains the same app bundle that `make_macos_app.py` creates. It is unsigned: right-click it and choose Open the first time.
+**Car-COM-Viewer-v2.4-macOS.zip** in the [v2.4 release](https://github.com/tanauu/Car-COM-Viewer/releases/tag/v2.4) contains the same app bundle that `make_macos_app.py` creates. It is not signed or notarized by Apple, so macOS says it cannot verify that the app is free of malware. Click Done, then open **System Settings → Privacy & Security**, and under Security click **Open Anyway** next to "Car COM Viewer.app" was blocked; confirm with your password and **Open Anyway** again (on macOS 14 and earlier, right-click the app and choose Open). Alternatively run `xattr -dr com.apple.quarantine "Car COM Viewer.app"` in its folder, which removes only the download mark. An app you build yourself with `python3 make_macos_app.py` is not downloaded, so it opens without this message.
 
 ## Tests
 
