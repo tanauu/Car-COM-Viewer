@@ -57,6 +57,8 @@ npm test
 | 画面の配置 | `layout` |
 | 英語表示 | `i18n`（ほかのテストでも一部） |
 | 速さ（200 万フレーム） | `perf` |
+| イベントマーカー（追加・編集・削除・ロック・グラフとトレースの表示・パネル・ショートカット・作業ファイル・JSON/CSV・解析結果から・1000 件） | `markers` |
+| ログの切り出し（範囲・出力の対象・ASC/BLF/CSV/JSON・時刻・境界・ZIP・まとめて・取り消し・開き直し） | `trim`、`markers`、`gen/blf_check.py`（python-can） |
 
 ### 手で確かめる項目
 
@@ -67,7 +69,7 @@ npm test
 | ブラウザ | Chrome と Edge で開き、ログと DB を読み込める |
 | ドラッグして開く | ログ・DB・作業ファイルを画面にドラッグして開ける |
 | 実機のログ | 実際の CAN・Ethernet のログで、件数・信号の値・診断の表示が自然か |
-| 保存したファイル | CSV を Excel で開ける（文字化けしない）、書き出した ASC を CANalyzer などで開ける |
+| 保存したファイル | CSV を Excel で開ける（文字化けしない）、書き出した ASC・BLF を CANalyzer などで開ける（BLF は CI で python-can による確認あり） |
 | 見た目 | 文字の重なり・はみ出しがない（1366 px と 900 px、日本語と英語） |
 
 ### 回すタイミング
@@ -105,6 +107,8 @@ npm test
 | `container` | Container PDU の詳細表示と、グラフの各信号の値（別に計算した正解 `data/cont_exp.json` と比べる）。ARXML を分けたときの読み込み | `testdata/container`、`data/*.arxml` |
 | `graph` | 範囲バー、2本カーソルと区間統計（ASC から計算した値も並べて出す）、段の高さ、表示中リストの操作、信号の検索 | `data/long.*`、`testdata/graph` |
 | `i18n` | 英語表示で日本語が残らないか（ログの中身は除く）、言語の記憶 | 上のデータ、`testdata/ethernet` |
+| `trim` | 切り出しの中身（ブラウザを使わない）：`testdata/trim/trim_mix.asc`（CAN・29bit・RTR・CAN FD 64 バイト・BRS・ESI・エラーフレーム・Ethernet が混ざったログ）と既存のログを ASC・BLF に書いて読み直し、元と同じフレーム・フラグ・順番になるか。両端を含む範囲、時刻を 0 秒から、範囲のはみ出し・重なり、FD だけ・29bit だけ・Ethernet だけ、BLF のマーカー（日本語）、ZIP（CRC）、マーカーの JSON・CSV（引用符・改行・BOM）、ログの同一性、日付 | `testdata/trim`、`testdata/graph`、`testdata/ethernet` |
+| `markers` | マーカーの画面：M キー・グラフの右クリック・ツールバー・時刻の入力で追加、入力中は M が効かない、コメントの HTML を表示しない、拡大しても位置が合う、ダブルクリックで編集、ドラッグで移動、ロック中は移動・削除できない、Shift+←/→・Enter・Esc、トレースの ⚑ とフィルターで隠れたときの知らせ、パネル（複製・検索・分類・すべて削除の確認）、JSON・CSV の出力と読み込み（別のログの警告、置き換え）、作業ファイルの保存と復元（v2.3 の作業ファイルも）、1000 件、解析結果から作る、PNG。切り出し：A–B を ASC に（プレビュー・読み直し）、フィルター＋時刻 0 の BLF（マーカーと JSON 付き）、切り出したログを開く（DB・信号・マーカーを保つ）、5 区間をマーカー名で ZIP、Esc で取り消し、英語表示 | `testdata/graph/many.*`、`testdata/workspace/many_work.json` |
 | `eth` | Ethernet：コンテナあり・なしの BLF と ASC で同じ結果か、SOME/IP の信号、DoIP、タブの表示と検索、グラフへの追加、「未解読の内訳」 | `testdata/ethernet`、`gen/eth.py` |
 
 ## ファイル
@@ -118,5 +122,9 @@ npm test
   - `eth.py`：`testdata/ethernet` の `eth.blf`・`eth.asc` と、コンテナを使わない `eth_raw.blf`
   - `eth_report.py`：`testdata/ethernet/decode_report.asc`
   - `canbits.py`：CAN フレームのビット数の参照実装と、その結果 `data/canbits.json`
+  - `trim_mix.py`：`testdata/trim/trim_mix.asc`（切り出しのテスト用の混ざったログ）
+  - `blf_export.js`：ツールの書き出し処理で BLF・ASC を書く（`node tests/gen/blf_export.js 元.asc 出力.blf [開始 終了] [--reset] [--marker 時刻:名前:コメント]`）
+  - `blf_check.py`：書いた BLF を python-can（別の実装）で読み、元のログとフレームごとに比べる（Ethernet とマーカーは構造を直接読む）。`pip install python-can` のあと `python3 tests/gen/blf_check.py 元.asc 出力.blf [--range 開始 終了] [--offset 秒]`
+  - `marker_samples.js`：`testdata/markers/` のマーカーの見本
   - `kinds.js`：いろいろな種類のフレームと、それを ASC の 4 つの書き方で書く関数（`ascfmt`・`exportall`・`tracenav` で使う）
 - `expected/`：正解。

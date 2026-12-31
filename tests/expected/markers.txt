@@ -18,7 +18,8 @@ filtered: このマーカーのフレームはフィルターで非表示です�
   row: 2.001000 flag=⚐ title="⚑ IG ON (edited) (2.000000 s, 正常) ※このマーカーのフレームはフィルターで非表示"
 trace menu: ["この行にマーカーを追加（1.842000 s）","表示中の 4,800 行をマーカーに…","この行の前後を切り出し…","ログ切り出し…","マーカー管理を開く","この時刻をグラフで"]
 after trace add: #5 1.842000 "行のマーカー" other | #1 2.000000 "IG ON (edited)" normal | #3 4.500000 "<img src=x onerror=window.__x=1>" review | #2 8.000000 "Brake ON" warning | #4 12.250000 "CAN Timeout" error locked
-panel rows: 1 1.842000 行のマーカー 📈☰✎⧉✂🗑 | 2 2.000000 IG ON (edited) イグニッション ON 📈☰✎⧉✂🗑 | 3 4.500000 <img src=x onerror=window.__x=1> <b>"太字"</b> & 記号 📈☰✎⧉✂🗑 | 4 8.000000 Brake ON 📈☰✎⧉✂🗑 | 5 12.250000 🔒 CAN Timeout 📈☰✎⧉✂🗑
+panel rows: 1 1.842000 行のマーカー 📈☰✎⋯ | 2 2.000000 IG ON (edited) イグニッション ON 📈☰✎⋯ | 3 4.500000 <img src=x onerror=window.__x=1> <b>"太字"</b> & 記号 📈☰✎⋯ | 4 8.000000 Brake ON 📈☰✎⋯ | 5 12.250000 🔒 CAN Timeout 📈☰✎⋯
+row menu: ["編集…","トレースで表示","グラフで表示","複製","ロックする","隠す","このマーカーの前後を切り出し…","削除"]
 search コピー: 1
 confirm: マーカーの削除 6 件のマーカーを削除します。元に戻せません。 ロック中の 1 件は残します。 キャンセル 削除する
 after cancel: 6

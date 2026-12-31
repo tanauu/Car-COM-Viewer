@@ -1,0 +1,3 @@
+# Keep the sample logs byte for byte (marker files check the log size)
+testdata/** -text
+tests/data/** -text

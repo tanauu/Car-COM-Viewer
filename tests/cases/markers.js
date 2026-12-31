@@ -93,14 +93,16 @@ module.exports = async t => {
   // 6) 削除（確認）・複製・パネル
   await p.click('nav [data-t=graph]'); await p.click('#gMkList'); await p.waitForTimeout(100);
   t.log('panel rows:', await p.evaluate(() => [...document.querySelectorAll('#mkp tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()).join(' | ')));
-  await p.locator('#mkp tr', { hasText: '行のマーカー' }).locator('button[data-a=d]').click();
+  await p.locator('#mkp tr', { hasText: '行のマーカー' }).locator('button[data-a=m]').click();
+  t.log('row menu:', JSON.stringify(await menu(p)));
+  await pick(p, /^複製/);
   await p.fill('#mkQ', 'コピー'); await p.waitForTimeout(350);
   t.log('search コピー:', await p.evaluate(() => document.querySelectorAll('#mkp tbody tr').length));
   await p.fill('#mkQ', ''); await p.waitForTimeout(350);
   await p.click('#mkDelAll'); t.log('confirm:', await p.evaluate(() => document.querySelector('#mka').innerText.replace(/\s+/g, ' ')));
   await p.click('#mka button:has-text("キャンセル")'); t.log('after cancel:', (await st(p)).split(' | ').length);
   await p.selectOption('#mkF', 'error'); t.log('filter error:', await p.evaluate(() => document.querySelectorAll('#mkp tbody tr').length)); await p.selectOption('#mkF', '');
-  await p.locator('#mkp tr', { hasText: 'コピー' }).locator('button[data-a=del]').click();
+  await p.locator('#mkp tr', { hasText: 'コピー' }).locator('button[data-a=m]').click(); await pick(p, /^削除/);
 
   // 7) JSON・CSV の出力
   const mj = path.join(t.tmp, 'm.json'), mc = path.join(t.tmp, 'm.csv');

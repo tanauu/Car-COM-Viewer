@@ -2,7 +2,7 @@ const {chromium} = require('playwright');
 const {pathToFileURL} = require('node:url');
 const assert = require('node:assert/strict');
 (async()=>{
-  const browser=await chromium.launch({channel:'chrome'});
+  const browser=await chromium.launch(process.env.NO_CHROME?{}:{channel:'chrome'});
   try {
     for (const lang of ['en','ja']) {
       const p=await browser.newPage({viewport:{width:1440,height:900}});
@@ -79,6 +79,22 @@ const assert = require('node:assert/strict');
       await snap('eth');
       await open('doip','#xD .vrw');
       await open('anom','#anom tbody tr');
+      // v2.4: event markers and log trimming
+      await open('markers','#mkp .mktb tr[data-id]');
+      assert.equal(await p.locator('#mkp .mktb tr[data-id]').count(),7);
+      assert.match(await p.innerText('#mkp'),/CAN Timeout/);
+      await p.waitForSelector('#toast',{state:'hidden'});
+      await snap('markers');
+      await open('trim','#trp #trGo');
+      assert.match(await p.innerText('#trp'),/14[.]012/);
+      await p.waitForSelector('#toast',{state:'hidden'});
+      await snap('trim');
+      const trimmed=p.waitForEvent('download');
+      await p.click('#trGo');
+      const blf=await trimmed;
+      assert.match(blf.suggestedFilename(),/blf$/i);
+      const head=require('node:fs').readFileSync(await blf.path()).subarray(0,4).toString();
+      assert.equal(head,'LOGG');
       assert.deepEqual(errors,[]);
       await p.close();
     }

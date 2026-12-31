@@ -4,7 +4,7 @@
 
 ## Windows x64 ポータブル版
 
-Pythonをインストールせずに使う場合は、GitHubにログインし、[Windowsビルド一覧](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml)で成功した実行を開いてください。Artifacts から **Car-COM-Viewer-v2.3-Windows-x64** をダウンロードします。ソースコードのZIPとは別です。
+Pythonをインストールせずに使う場合は、GitHubにログインし、[Windowsビルド一覧](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml)で成功した実行を開いてください。Artifacts から **Car-COM-Viewer-v2.4-Windows-x64** をダウンロードします（v2.4ブランチの実行は「Branch: v2.4」で絞り込めます）。ソースコードのZIPとは別です。
 
 1. ZIPを右クリックして「すべて展開」を選びます。
 2. 展開したフォルダの **CarCOMViewer.exe** を起動します。同じ場所にある `_internal` は移動しないでください。
@@ -14,7 +14,7 @@ Pythonをインストールせずに使う場合は、GitHubにログインし�
 
 ## Windows x64 portable build
 
-Sign in to GitHub and open a successful [Windows build](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml). Under Artifacts, download **Car-COM-Viewer-v2.3-Windows-x64**. Extract the entire ZIP and run **CarCOMViewer.exe** next to its `_internal` folder. The sample files are under `_internal/testdata`. This unsigned build includes Python and Qt. Build artifacts expire.
+Sign in to GitHub and open a successful [Windows build](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/windows-x64.yml). Under Artifacts, download **Car-COM-Viewer-v2.4-Windows-x64** (filter the runs by branch `v2.4`). Extract the entire ZIP and run **CarCOMViewer.exe** next to its `_internal` folder. The sample files are under `_internal/testdata`. This unsigned build includes Python and Qt. Build artifacts expire.
 
 ## 起動方法
 
@@ -29,6 +29,9 @@ py -3.12 -m venv .venv
 ```
 
 ### macOSでFinderから起動する場合
+
+[macOSの検証ビルド](https://github.com/tanauu/Car-COM-Viewer/actions/workflows/macos-test.yml)の Artifacts にある **Car-COM-Viewer-v2.4-macOS** は、下の手順で作るアプリと同じものです。展開して「Car COM Viewer.app」をダブルクリックします。未署名のため、初回は右クリック→「開く」を選んでください。初回起動時に uv が依存パッケージを取得します。
+
 
 uv と Python 3.12 を利用できるMacでは、プロジェクト直下で一度だけ `python3 make_macos_app.py` を実行します。作成された `CarCOMViewer.app` をダブルクリックしてください。Dockにも追加できます。アプリにはその時点のソースをコピーします。更新時は出力先を指定して新しいアプリを作成できます。例は `python3 make_macos_app.py ViewerNew.app` です。初回の依存パッケージ取得にはインターネット接続が必要です。
 
@@ -62,7 +65,16 @@ WindowsとLinuxはCtrl、macOSはCommandを押しながら次のキーを使い�
 | 6 / 7 | 診断 / Ethernet |
 | + / − / 0 | 画面の拡大 / 縮小 / 等倍 |
 
-Pythonがウィンドウ、保存先、ショートカットを管理します。描画と解析は同梱の `Car_COM_Viewer_v2.3.html` をQt WebEngineで実行します。HTMLは `app.py` と同じ場所に置いてください。外部ブラウザやローカルサーバーは不要です。
+Pythonがウィンドウ、保存先、ショートカットを管理します。描画と解析は同梱の `Car_COM_Viewer_v2.4.html` をQt WebEngineで実行します。HTMLは `app.py` と同じ場所に置いてください。外部ブラウザやローカルサーバーは不要です。
+
+### v2.4: マーカーとログ切り出し
+
+ブラウザ版と同じ操作です（[README](README.ja.md#4-イベントマーカー)）。デスクトップ版では次の点が異なります。
+
+- 切り出したBLF・ASC・CSV・ZIP、マーカーのJSON・CSVは、OSの保存ダイアログで保存先を選びます。入力したログは上書きしません。
+- 書き終わると「保存先のフォルダを開く」でエクスプローラー／Finderを開けます。
+- 「範囲ごとに別ファイル」では、ファイルごとに保存ダイアログが開きます。範囲が多いときはZIPが便利です。
+- ショートカット M、Shift+←/→、Enter、Delete、Esc はブラウザ版と同じです（Ctrl／Commandは不要）。
 
 Qtの専用プロファイルにDBや作業状態が保存されることがあります。共用PCでは「エクスポート」からブラウザの保存を消してください。ログを閉じるだけでは設定は残ります。
 
@@ -72,10 +84,14 @@ Extract the branch ZIP, open a terminal in the folder containing `app.py` and ru
 
 Open `testdata/graph/many.dbc` in **DB manager**, then load `testdata/graph/many.asc`. Search for `VehSpeed` in **Graph**, add it, select a time and jump to the trace. Use **Export** to save the filtered CSV.
 
-The Python window hosts the unchanged v2.3 HTML/JavaScript engine in Qt WebEngine. Keep both files together. No external browser or web server is needed. The dedicated profile can retain databases and workspace state. Clear saved work from the Export menu on shared machines.
+The Python window hosts the unchanged v2.4 HTML/JavaScript engine in Qt WebEngine. Keep both files together. No external browser or web server is needed. The dedicated profile can retain databases and workspace state. Clear saved work from the Export menu on shared machines.
+
+v2.4 event markers and **Trim Log** work as in the browser ([README](README.md#4-event-markers)). Trimmed BLF, ASC, CSV and ZIP files and marker files are saved through the system save dialog; the input log is never overwritten. After a trim, **Open the folder** shows the file in Explorer or Finder. With **one file per range**, each file gets its own save dialog, so use ZIP for many ranges.
+
+The macOS build artifact **Car-COM-Viewer-v2.4-macOS** contains the same app bundle that `make_macos_app.py` creates. It is unsigned: right-click it and choose Open the first time.
 
 ## Tests
 
-Run `python desktop_smoke.py` with the virtual environment active on a desktop. It uses test fixtures and an isolated profile, and writes `desktop-test.png` in the current folder. CI uses Xvfb on Linux.
+Run `python desktop_smoke.py` with the virtual environment active on a desktop. It uses test fixtures and an isolated profile, and writes `desktop-test.png` in the current folder. It also writes a trimmed BLF through the save dialog and checks the "Open the folder" request. CI uses Xvfb on Linux.
 
 [MIT](LICENSE)
