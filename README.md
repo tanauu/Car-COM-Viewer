@@ -14,7 +14,7 @@
 
 <p align="center"><b>English</b> · <a href="README.ja.md">日本語</a></p>
 
-VehBusLens is a lightweight, offline automotive network and signal analyzer for CAN, CAN FD and Automotive Ethernet. Open a BLF or ASC log, plot signals, pick a moment on the graph and check the original bytes in the trace. Decode with DBC or AUTOSAR ARXML, or read an undefined bit field yourself.
+VehBusLens is a lightweight, offline automotive network and signal analyzer for CAN, CAN FD and Automotive Ethernet. Open a BLF or ASC log, plot signals, pick a moment on the graph and check the original bytes in the trace. Decode with DBC or AUTOSAR ARXML, or read an undefined bit field yourself. From v2.5 it also opens ETAS INCA measurement files (ASAM MDF 3 `.dat` and MDF 4 `.mf4`) in the same graph ([section 14](#14-measurement-data-etas-inca-mdf-3--mdf-4)).
 
 Formerly known as Car COM Viewer.
 
@@ -202,9 +202,10 @@ Select a 10 ms, 100 ms or 1 s window to compare bus load. Estimates depend on no
 
 ## 11. Supported Protocols
 
-| Layer | What v2.4 reads or displays |
+| Layer | What v2.5 reads or displays |
 | --- | --- |
 | Recording | Vector ASC and BLF, including supported Ethernet frame records. Writes ASC and BLF (CAN, CAN FD, error, Ethernet, markers) |
+| Measurement data | ASAM MDF 3.00–3.30 (`.dat`, `.mdf`) and MDF 4.00–4.20 (`.mf4`) from ETAS INCA and other tools: signals, units, ECU, rasters, conversions, events. Read only |
 | CAN / CAN FD | 11-bit and 29-bit identifiers, timing, bus-load estimates and signal plots |
 | DBC / AUTOSAR ARXML | CAN definitions, cluster mapping, container and multiplexed I-PDUs |
 | ISO-TP / UDS / OBD | Normal addressing, reassembled payloads, services, negative replies and pending responses |
@@ -234,6 +235,21 @@ Select a 10 ms, 100 ms or 1 s window to compare bus load. Estimates depend on no
 
 [Review flagged events](https://tanauu.github.io/VehBusLens/?lang=en&view=anom) and cross-check the negative response `7F 22 31` at 20.026 s against Diagnostics. This optional view also flags gaps and timeouts. Verify findings against the trace. Identical SOME/IP identifiers and addresses across channels can be matched together, and a late StopOffer can hide an earlier TTL expiry.
 
-## 14. License
+## 14. Measurement Data (ETAS INCA MDF 3 / MDF 4)
+
+New in v2.5. **Open log** accepts `.mf4`, `.dat` and `.mdf` (detected from the file header, not the extension). The graph tab opens with a signal list instead of the DBC selection. Try it with [`testdata/mdf/drive_sample.mf4`](testdata/mdf/README.md).
+
+- **Find signals** by name, description, unit or ECU (not case-sensitive), and filter by **ECU / device** and **Raster** (5 ms, 10 ms, 100 ms, Event…). Click several signals, then **Add to graph**; double-click adds one at once.
+- Signals with the same name from another ECU or raster stay separate and are labelled `Name (ECU · raster)`. Greyed-out signals cannot be shown; the reason appears when you point at them.
+- Each signal keeps its own sample times; nothing is resampled. Invalid samples are gaps, not zeros. Between samples the cursor shows the previous value, and after the last sample no value. Statistics between A and B use the original samples.
+- Value-to-text signals such as a gear show `D` in the band and `3 (D)` at the cursor. MDF 4 events become markers of the category **MDF event**.
+- **Export → Graph values as CSV**: whole file, visible range, A–B or between two markers, in the long layout `Time[s],Signal,Value,Unit,ECU` or the wide layout `Time[s],EngineSpeed[rpm],…` (empty cells where a signal has no sample).
+- Workspaces remember the file, the signals (by DG/CG/CN, name, ECU and raster), view, cursors and markers, but not the file itself; open the same file again to restore.
+- Reading runs in a background worker with progress and **Cancel**. 900 MB files with 1000 signals open in under a second; only the signals you add are read.
+- CAN-only views (trace, statistics, diagnostics, Ethernet, anomalies) and **Trim log** are disabled for MDF files. Bus logging (raw CAN frames) inside MF4, writing MDF and opening several files at once are not supported.
+
+Versions, data types, conversions, limits and measurements: [docs/v2.5.md](docs/v2.5.md).
+
+## 15. License
 
 [MIT License](LICENSE) © 2026 tanauu

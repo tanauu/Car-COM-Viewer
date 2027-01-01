@@ -1,0 +1,68 @@
+sample_dl.json                 MDF4 4.10 groups=4 ok=7/7 events=0/0 t=0..19.995 src=asammdf
+sample_duplicate_names.json    MDF4 4.10 groups=3 ok=6/6 events=0/0 t=0..19.99 src=asammdf
+sample_enum.json               MDF3 3.30 groups=1 ok=6/6 events=0/0 t=0..19.9 src=asammdf
+sample_invalid_data.json       MDF4 4.10 groups=1 ok=2/2 events=0/0 t=0..19.99 src=asammdf
+sample_japanese.json           MDF4 4.10 groups=1 ok=3/3 events=0/0 t=0..19.9 src=asammdf
+sample_lists.json              MDF4 4.10 groups=4 ok=7/7 events=0/0 t=0..19.995 src=asammdf
+sample_mdf3.json               MDF3 3.30 groups=8 ok=12/12 events=0/0 t=0..19.995 src=asammdf
+sample_mdf4.json               MDF4 4.10 groups=8 ok=12/12 events=3/3 t=0..19.995 src=asammdf
+sample_mdf4_compressed.json    MDF4 4.10 groups=8 ok=12/12 events=0/0 t=0..19.995 src=asammdf
+sample_mdf4_deflate.json       MDF4 4.10 groups=8 ok=12/12 events=0/0 t=0..19.995 src=asammdf
+sample_multiraster.json        MDF4 4.11 groups=6 ok=6/6 events=0/0 t=0..19.995 src=asammdf
+special_mdf3_unsorted.json     MDF3 3.30 groups=2 ok=7/7 events=0/0 t=null..null src=generator
+special_mdf420_column.json     MDF4 4.20 groups=3 ok=2/2 events=0/0 t=0..0.58 src=generator
+special_mdf4_badlinks.json     MDF4 4.10 groups=5 ok=1/1 events=0/0 t=0..0.19 src=generator
+special_mdf4_canonly.json      MDF4 4.10 groups=1 ok=0/0 events=0/0 t=null..null src=generator
+special_mdf4_canraw.json       MDF4 4.10 groups=2 ok=1/1 events=0/0 t=0..0.19 src=generator
+special_mdf4_unsorted.json     MDF4 4.10 groups=3 ok=7/7 events=0/0 t=null..null src=generator
+special_mdf4_zstd.json         MDF4 4.30 groups=2 ok=2/2 events=0/0 t=0..0.19 src=generator
+versions_v300.json             MDF3 3.00 groups=2 ok=3/3 events=0/0 t=0..4.99 src=asammdf
+versions_v310.json             MDF3 3.10 groups=2 ok=3/3 events=0/0 t=0..4.99 src=asammdf
+versions_v320.json             MDF3 3.20 groups=2 ok=3/3 events=0/0 t=0..4.99 src=asammdf
+versions_v330.json             MDF3 3.30 groups=2 ok=3/3 events=0/0 t=0..4.99 src=asammdf
+versions_v400.json             MDF4 4.00 groups=2 ok=3/3 events=0/0 t=0..4.99 src=asammdf
+versions_v410.json             MDF4 4.10 groups=2 ok=3/3 events=0/0 t=0..4.99 src=asammdf
+versions_v411.json             MDF4 4.11 groups=2 ok=3/3 events=0/0 t=0..4.99 src=asammdf
+versions_v420.json             MDF4 4.20 groups=2 ok=3/3 events=0/0 t=0..4.99 src=asammdf
+sniff not_mdf.dat      not MDF
+sniff short (10 bytes) not MDF
+sniff MDF 5.00         ver=5.00 major=5 unfinalized=false
+sniff MDF 3.30         ver=3.30 major=3 unfinalized=false
+sniff MDF 4.20         ver=4.20 major=4 unfinalized=false
+sniff UnFinMF 4.10     ver=4.10 major=4 unfinalized=true
+sniff MDF 2.10         ver=2.10 major=2 unfinalized=false
+open not_mdf.dat → notmdf
+open MDF 5.00 → version 5.00
+sample_corrupted.dat warn=2
+    g0 VehicleSpeed,EngineSpeed,Accelerator: read 2000
+    g1 MotorTorqueReq,MotorTorqueAct: data out of file (N)
+    g2 BatteryVoltage: read 200
+special_mdf4_badlinks.mf4 warn=1
+    g0 Good: read 20
+    g1 LoopA: read 20
+    g2 SelfList: loop in data list at 1248
+    g3 OutOfFile: link out of file (N)
+    g4 ZipBomb: compressed block at 1512 declares N bytes (limit)
+special_mdf4_zstd.mf4 warn=0
+    g0 Readable: read 20
+    g1 ZstdSignal: compression "Transposed Zstandard" is not supported
+special_mdf4_canraw.mf4 warn=0
+    g0 Measured: read 20
+    g1 CAN_DataFrame: bus log (not supported)
+special_mdf4_canonly.mf4 warn=0
+    g0 CAN_DataFrame: bus log (not supported)
+formula X*0.1+sqrt(X)              → 2.4, 5.6
+formula (X1*0.5+3)/2-sin(X1/10)    → 2.110582, 4.500426
+formula 2^3^2                      → 512, 512
+formula X>5 ? 1 : -1               → -1, 1
+formula max(X,3)+abs(-2)           → 6, 18
+formula X%3                        → 1, 1
+formula pow(2,10)                  → 1024, 1024
+formula constructor                → rejected (formula)
+formula X.constructor              → rejected (formula)
+formula alert(1)                   → rejected (formula)
+formula this                       → rejected (formula)
+formula 1+                         → rejected (formula)
+formula X;1                        → rejected (formula)
+isolated mdfLib (as in the Worker): MDF4 4.10 groups 8 read 4000 samples eval/Function in source: false
+page errors: none

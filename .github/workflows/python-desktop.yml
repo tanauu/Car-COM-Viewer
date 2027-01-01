@@ -1,8 +1,8 @@
 name: Python desktop smoke test
 on:
   push:
-    branches: [python-desktop, v2.4, feature/rename-vehbuslens]
-    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'VehBusLens_v2.4.html', 'tests/**', 'testdata/**']
+    branches: [python-desktop, v2.4, feature/v2.5-mdf-support]
+    paths: ['*.py', 'requirements.txt', '.github/workflows/python-desktop.yml', 'VehBusLens_v2.5.html', 'tests/**', 'testdata/**']
   workflow_dispatch:
 permissions:
   contents: read

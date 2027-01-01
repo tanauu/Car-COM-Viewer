@@ -24,7 +24,7 @@ norm: [[1,0.5,"IG ON","normal","#00aa00",true,true],[2,2.000001,"<script>alert(1
 norm bad: [null,null,null,"general"]
 csv: ["﻿# VehBusLens markers,name=trim_mix.asc,size=1234,frames=1873,eth=250,duration=9.995","id,time_s,title,comment,category,color,visible,locked,created,updated","1,0.500000,IG ON,\"行1\n行2, \"\"引用\"\"\",normal,#00aa00,1,1,2026-12-01T00:00:00.000Z,2026-12-02T00:00:00.000Z"]
 csv back: [[1,0.5,"IG ON","行1\n行2, \"引用\"","normal",true],[2,2.000001,"<script>alert(1)</script>","","warning",false],[7,9.5,"CAN Timeout","","error",false]] bad 1 log {"name":"trim_mix.asc","size":1234,"frames":1873,"eth":250,"duration":9.995}
-json back: same cats 6
+json back: same cats 7
 json not markers: マーカーの JSON ではありません / not a marker JSON file
 logSame: true false true true
 dates: Thu Dec 3 04:09:00.000 pm 2026 | Thu Dec 3 04:09:02.500 pm 2026 | null

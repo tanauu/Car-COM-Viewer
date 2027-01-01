@@ -1,7 +1,7 @@
-1440x900: 6 categories | last row reachable | "既定に戻す" reachable | list ≥ 150px: true
+1440x900: 7 categories | last row reachable | "既定に戻す" reachable | list ≥ 150px: true
   edited: Other (edited)
-1280x720: 6 categories | last row reachable | "既定に戻す" reachable | list ≥ 150px: true
+1280x720: 7 categories | last row reachable | "既定に戻す" reachable | list ≥ 150px: true
   edited: Other (edited)
-1366x640: 6 categories | last row reachable | "既定に戻す" reachable | list ≥ 150px: true
+1366x640: 7 categories | last row reachable | "既定に戻す" reachable | list ≥ 150px: true
   edited: Other (edited)
 page errors: none

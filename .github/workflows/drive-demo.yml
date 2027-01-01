@@ -2,13 +2,13 @@ name: CAN graph and trace demo
 on:
   workflow_dispatch:
   push:
-    branches: [canalizer, v2.4, feature/rename-vehbuslens]
+    branches: [canalizer, v2.4, feature/v2.5-mdf-support]
     paths:
       - '.github/workflows/drive-demo.yml'
       - 'scripts/drive-*.cjs'
       - 'testdata/graph/many.*'
       - 'testdata/ethernet/eth.*'
-      - 'VehBusLens_v2.4.html'
+      - 'VehBusLens_v2.5.html'
 permissions:
   contents: read
 concurrency: drive-demo

@@ -1,5 +1,35 @@
 # Changelog / 変更履歴
 
+## v2.5 — ETAS INCA measurement data (MDF 3 / MDF 4) / 計測データ（MDF）の表示
+
+Web (`VehBusLens_v2.5.html`), Windows x64 and macOS. Japanese and English. Works offline; no new external dependencies (MDF reading is in the HTML; asammdf is used only to make test data). Details: [docs/v2.5.md](docs/v2.5.md).
+
+### Added / 追加
+
+- Open **ASAM MDF 3** (`.dat`, `.mdf`; 3.00–3.30) and **MDF 4** (`.mf4`; 4.00–4.20, 4.3 best effort) from **Open log** or by dropping. Detected from the file header, not the extension; non-MDF `.dat`, unsupported versions and broken files give a message and keep the current file.
+  MDF 3・MDF 4 を開く。拡張子でなく中身で見分け、MDF でない `.dat`・未対応の版・壊れたファイルは知らせを出して今のファイルのまま。
+- MDF signals live in their own measurement store, never as pseudo CAN frames. Signal list in the graph panel: search (name, description, unit, ECU; Japanese too), ECU / device and raster filters, multi-select, same-name signals kept apart as `Name (ECU · raster)`, unsupported signals greyed out with the reason.
+  信号の一覧（検索・ECU・ラスタ・複数選択・同じ名前の区別・未対応の理由）。CAN のフレームにはしない。
+- Reading: sorted/unsorted records, VLSD, invalidation bits, DT/DZ/DL/HL, Deflate and transposed Deflate, MDF 4.2 column storage (LD/DV/DI); integers 1–64 bit LE/BE, float, strings; linear, rational, polynomial, tables, value/range-to-text, bit fields and formulas (own parser, no `eval`).
+- Graph: each signal on its own time axis (no resampling), gaps for invalid samples, no value after the last sample, text bands for enums and strings, 256-sample min/max aggregate for long signals. Cursors A/B and interval statistics from the original samples.
+  信号ごとの時刻のまま表示。無効なサンプルは線を切る。統計は元のサンプルから。
+- MDF 4 EV events become markers of the new category **MDF event** (`source: "mdf"` in marker JSON).
+- CSV for MDF: whole file, visible range, A–B or between markers; long (`Time[s],Signal,Value,Unit,ECU`) or wide (`Time[s],EngineSpeed[rpm],…`, empty cells by default); UTF-8 with BOM.
+- Large files: header and channel list only on open, values per channel group on demand in a Web Worker with progress and cancel, 768 MB value cache, up to 50 signals on the graph. 900 MB / 1000 signals opens in about 0.3 s.
+- Workspaces store the MDF identity and the graph signals (DG/CG/CN, name, ECU, raster), not the file.
+- Sample measurements `testdata/mdf/` (also in the Windows build); offline MDF demo `node scripts/build-demo.cjs mdf`.
+- Tests: `mdfcore` (values vs asammdf 8.8.35 for MDF 3.00–4.20, edge cases, broken files, formulas), `mdf` (browser UI); MDF in `desktop_smoke.py`; generators in `tests/gen/mdf_*.py`.
+
+### Changed / 変更
+
+- File name `VehBusLens_v2.5.html`; title, header and desktop builds say v2.5 (Windows version 2.5.0.0, macOS 2.5).
+- For MDF files the CAN/Ethernet-only tabs, export entries and **Trim log** are disabled with a tooltip; the graph tab opens after loading.
+- The marker categories gain **MDF event** (7 instead of 6).
+
+### Not supported / 対応していないもの
+
+Bus logging (raw CAN/LIN/FlexRay/Ethernet frames) inside MF4, writing or trimming MDF, several MDF files at once, A2L, computed signals, arrays and structures, Zstandard/LZ4 compression, text-to-value and text-to-text conversions.
+
 ## v2.4 — Renamed to VehBusLens / 製品名を VehBusLens に変更
 
 Car COM Viewer has been renamed to **VehBusLens** — Automotive Network & Signal Analyzer. Analysis features, file formats and the icon are unchanged.
