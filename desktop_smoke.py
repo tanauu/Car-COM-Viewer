@@ -108,7 +108,27 @@ def run():
     click('nav [data-t=eth]')
     click('#eMode [data-m=s]')
     expect("document.querySelector('#xS').innerText.includes('VehicleSpeed')")
-    print("PASS: window title, DBC, ARXML, ASC, graph, 4800 CSV rows, trimmed BLF, open folder, BLF and SOME/IP", flush=True)
+    # v2.5: MDF 4 (INCA .mf4) and MDF 3 (.dat): signal list, graph, CSV in the long layout
+    for name in ('mdf/drive_sample.mf4', 'mdf/drive_sample.dat'):
+        win.web.page().files = [name]
+        click('#bOpen')
+        expect("document.querySelector('#info').innerText.includes('" + Path(name).name + "')")
+        expect("document.querySelector('.tab.on').id==='t-graph' && document.querySelectorAll('#mdList .mdr').length===12")
+    worker = js("ccvState().MD.C.worker")
+    click('#mdAll')
+    click('#mdAdd')
+    expect("ccvState().G.ser.length===12")
+    for old in out.glob('*.csv'):
+        old.unlink()
+    click('#bExp')
+    click('#menu [data-x=gcsv]')
+    js("document.querySelector('#mka input[name=mdr][value=full]').click()")
+    click('#mka .dbbox button')
+    wait_for(lambda: list(out.glob('*.csv')), "MDF CSV download")
+    rows = next(out.glob('*.csv')).read_text(encoding="utf-8-sig").splitlines()
+    assert rows[0] == "Time[s],Signal,Value,Unit,ECU" and len(rows) == 18821, (rows[0], len(rows))
+    print("PASS: window title, DBC, ARXML, ASC, graph, 4800 CSV rows, trimmed BLF, open folder, BLF and SOME/IP, "
+          f"MDF4 and MDF3 (worker={worker}), MDF CSV {len(rows) - 1} rows", flush=True)
 
 
 if __name__ == "__main__":

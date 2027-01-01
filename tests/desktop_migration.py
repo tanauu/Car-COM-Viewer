@@ -144,7 +144,7 @@ def main():
     check("language kept (localStorage)", poll(page, "localStorage.getItem('canla-lang')", "en") == "en")
     check("English screen after the move", poll(page, "document.querySelector('#bOpen').textContent.includes('Open log')", True) is True)
     check("IndexedDB record kept", idb(page, IDB_GET) == "kept")
-    check("window title", run_js(page, "document.title") == "VehBusLens v2.4", run_js(page, "document.title"))
+    check("window title", run_js(page, "document.title") == "VehBusLens v2.5", run_js(page, "document.title"))
     page.deleteLater()
     wait(300)
     del page

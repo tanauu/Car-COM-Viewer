@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const { loadCore, ROOT } = require('../lib');
 
 (async () => {
-  const a = process.argv.slice(2), C = loadCore(path.join(ROOT, 'VehBusLens_v2.4.html'));
+  const a = process.argv.slice(2), C = loadCore(path.join(ROOT, 'VehBusLens_v2.5.html'));
   const [src, out] = a, nums = a.slice(2).filter(x => /^-?[\d.]+$/.test(x)).map(Number), reset = a.includes('--reset');
   const markers = []; for (let i = 0; i < a.length; i++) if (a[i] === '--marker') { const [t, title, comment] = a[i + 1].split(':'); markers.push({ t: +t, title, comment: comment || '', group: 'General', color: '#2a7fd6' }); }
   const b = fs.readFileSync(src), f = new File([b], path.basename(src));

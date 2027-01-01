@@ -24,7 +24,7 @@ function loadCore(html) {
   const ctx = vm.createContext({
     module: m, console, setTimeout, DecompressionStream, CompressionStream, Response, Blob, TextDecoder, TextEncoder, BigInt, DataView,
     Uint8Array, Uint16Array, Uint32Array, Int8Array, Int32Array, Float32Array, Float64Array,
-    Math, Number, String, Array, Map, Set, Object, Error, Promise, parseInt, isNaN, isFinite, JSON, Symbol, RegExp, Date, Infinity, NaN,
+    Math, Number, String, Array, Map, Set, Object, Error, Promise, parseInt, parseFloat, isNaN, isFinite, JSON, Symbol, RegExp, Date, Infinity, NaN,
   });
   vm.runInContext(s.slice(a, b), ctx);
   return m.exports;

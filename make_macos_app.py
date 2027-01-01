@@ -8,7 +8,7 @@ source = Path(__file__).resolve().parent
 target = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else source / "VehBusLens.app"
 if sys.platform != 'darwin' or target.suffix != '.app' or target.exists():
     raise SystemExit('Choose a new .app path on macOS')
-files = ['app.py','VehBusLens_v2.4.html','requirements.txt','VehBusLens.icns','VehBusLens.png']
+files = ['app.py','VehBusLens_v2.5.html','requirements.txt','VehBusLens.icns','VehBusLens.png']
 if not all((source / name).is_file() for name in files):
     raise SystemExit('Run from the extracted python-desktop project')
 contents = target / 'Contents'
@@ -19,8 +19,8 @@ for name in files + ['LICENSE']:
 with (contents/'Info.plist').open('wb') as f:
     plistlib.dump(dict(CFBundleExecutable='VehBusLens', CFBundleName='VehBusLens',
         CFBundleDisplayName='VehBusLens', CFBundleIdentifier='io.github.tanauu.vehbuslens',
-        CFBundlePackageType='APPL', CFBundleVersion='2', CFBundleIconFile='VehBusLens.icns', CFBundleShortVersionString='2.4',
-        CFBundleGetInfoString='VehBusLens 2.4 - Automotive Network & Signal Analyzer', NSHumanReadableCopyright='MIT License (c) 2026 tanauu',
+        CFBundlePackageType='APPL', CFBundleVersion='3', CFBundleIconFile='VehBusLens.icns', CFBundleShortVersionString='2.5',
+        CFBundleGetInfoString='VehBusLens 2.5 - Automotive Network & Signal Analyzer', NSHumanReadableCopyright='MIT License (c) 2026 tanauu',
         NSHighResolutionCapable=True,
         # A script has no architecture of its own: without these, Launch Services can
         # start it under Rosetta, and Qt WebEngine then takes minutes to load.
@@ -40,7 +40,7 @@ if ! command -v uv >/dev/null; then
   exit 1
 fi
 if [[ "$1" == "--check-paths" ]]; then
-  [[ -f app.py && -f requirements.txt && -f VehBusLens_v2.4.html ]]
+  [[ -f app.py && -f requirements.txt && -f VehBusLens_v2.5.html ]]
   exit $?
 fi
 # Keep a launch log: Finder shows nothing when start-up fails.

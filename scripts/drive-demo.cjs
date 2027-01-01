@@ -1,6 +1,6 @@
 // Run from the repository root. The downloadable application stays unchanged.
 const fs = require('node:fs');
-const app = fs.readFileSync('VehBusLens_v2.4.html','utf8');
+const app = fs.readFileSync('VehBusLens_v2.5.html','utf8');
 // Combine synthetic recordings only. Keep the original CAN timeline intact.
 const read = path => fs.readFileSync('testdata/'+path,'utf8').split(/\r?\n/);
 const original = read('graph/many.asc');

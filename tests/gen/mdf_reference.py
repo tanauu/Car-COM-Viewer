@@ -34,6 +34,23 @@ def vals(a):
     return [num(v) for v in a.tolist()]
 
 
+def raw_invalid(path, grp, ch):
+    """並び替え済み・非圧縮のグループについて、レコードの後ろの無効ビットを直接読む"""
+    cg = grp.channel_group
+    rs = cg.samples_byte_nr + cg.invalidation_bytes_nr
+    data = b''
+    with open(path, 'rb') as f:
+        for b in grp.data_blocks:
+            if b.block_type != 0:
+                return []
+            f.seek(b.address)
+            data += f.read(b.original_size)
+    a = np.frombuffer(data[:len(data) // rs * rs], np.uint8).reshape(-1, rs)
+    pos = ch.pos_invalidation_bit
+    bits = (a[:, cg.samples_byte_nr + pos // 8] >> (pos % 8)) & 1
+    return [int(i) for i in np.flatnonzero(bits)]
+
+
 def dump(path):
     out = {'file': os.path.basename(path), 'channels': [], 'events': []}
     with MDF(path) as m:
@@ -53,6 +70,8 @@ def dump(path):
                 inv = []
                 if r.invalidation_bits is not None:
                     inv = [int(i) for i in np.flatnonzero(np.asarray(r.invalidation_bits))]
+                elif m.version >= '4.00' and (ch.flags & 2) and cg.invalidation_bytes_nr:
+                    inv = raw_invalid(path, grp, ch)  # asammdf 8.8 が無効ビットを返さないときは、レコードから直接読む
                 ent = {'group': gi, 'index': ci, 'name': ch.name, 'unit': s.unit, 'comment': s.comment, 'source': src,
                        'acq': str(getattr(cg, 'acq_name', '') or ''), 'n': int(len(s.timestamps)),
                        't': [num(v) for v in s.timestamps.tolist()], 'phys': vals(s.samples), 'raw': vals(np.asarray(r.samples)), 'invalid': inv}

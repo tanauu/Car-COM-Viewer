@@ -13,7 +13,7 @@
   sample_duplicate_names.mf4   MDF 4.10。同じ名前の信号が ECU・ラスター違いで複数
   sample_enum.dat              MDF 3.30。値→文字・範囲→文字・値→値（補間あり/なし）・有理式・式・多項式
   sample_invalid_data.mf4      MDF 4.10。無効ビット（invalidation bits）のある信号
-  sample_corrupted.dat         sample_mdf3.dat の途中で切れて、リンクが壊れたもの
+  sample_corrupted.dat         sample_mdf3.dat のリンクやブロックを壊したもの（一部の信号は読める）
   not_mdf.dat                  MDF ではない .dat（文字のファイル）
   sample_lists.mf4             データを 8 KB ずつに分けたもの（HL → DL → 転置 Deflate の DZ が多数）
   sample_dl.mf4                同じく非圧縮（DL → DT が多数）
@@ -37,7 +37,9 @@ def tb(step, dur=DUR):
     return np.arange(n) * step
 
 
-def src(name, path='INCA'):
+def src(name, path=None):
+    # MDF3 では name が CE の説明、path が ECU の識別子になる。どちらも ECU の名前にしておく
+    path = path or name
     return Source(name=name, path=path, comment=f'{name} ECU', source_type=v4c.SOURCE_ECU, bus_type=v4c.BUS_TYPE_NONE)
 
 
@@ -177,15 +179,33 @@ def main():
                Signal(np.cos(t), t, '', 'AlwaysValid', None, 'no invalid samples', source=src('MCU'))], acq_name='MCU 10ms', acq_source=src('MCU'))
     save(mi, 'sample_invalid_data.mf4')
 
-    # 壊れたファイル: 途中で切る＋最初のデータグループのリンクをファイルの外に向ける
+    # 日本語の信号名・説明・ECU 名（検索と表示の確認用）
+    mj = MDF(version='4.10')
+    t = tb(0.1)
+    mj.append([Signal(60 + np.sin(t) * 5, t, '℃', 'モーター温度', None, 'インバータの冷却水の温度', source=src('インバータ')),
+               Signal((np.arange(len(t)) % 4).astype(np.uint8), t, '', '走行モード',
+                      {'val_0': 0, 'text_0': '停止', 'val_1': 1, 'text_1': 'エコ', 'val_2': 2, 'text_2': '通常', 'val_3': 3, 'text_3': 'スポーツ', 'default_addr': '不明'},
+                      '運転者が選んだモード', source=src('インバータ')),
+               Signal(np.linspace(0, 120, len(t)), t, 'km/h', 'VehicleSpeed', None, '車速', source=src('インバータ'))],
+              acq_name='インバータ 100ms', acq_source=src('インバータ'))
+    save(mj, 'sample_japanese.mf4')
+
+    # 壊れたファイル（asammdf の MDF3 はメタデータが後ろにあるので、切るのではなくリンクを壊す）
+    #   DG 1: 読める / DG 2: データのリンクがファイルの外 / DG 3: CG ブロックの頭が壊れている /
+    #   DG 4: 次の DG へのリンクがファイルの外（DG 5 以降は見えない）/ 最後: 末尾の 7 バイトを切る
     with open(os.path.join(OUT, 'sample_mdf3.dat'), 'rb') as f:
         b3 = bytearray(f.read())
-    hd = 64  # HD ブロック
-    first_dg = int.from_bytes(b3[hd + 4:hd + 8], 'little')
-    b3[first_dg + 4:first_dg + 8] = (0x7FFFFF00).to_bytes(4, 'little')  # 次の DG → ファイルの外
+    rd = lambda o: int.from_bytes(b3[o:o + 4], 'little')
+    dgs = [rd(64 + 4)]
+    while len(dgs) < 4:
+        dgs.append(rd(dgs[-1] + 4))
+    b3[dgs[1] + 16:dgs[1] + 20] = (0x7FFFFF00).to_bytes(4, 'little')
+    cg3 = rd(dgs[2] + 8)
+    b3[cg3:cg3 + 2] = b'XX'
+    b3[dgs[3] + 4:dgs[3] + 8] = (0x7FFFFF00).to_bytes(4, 'little')
     with open(os.path.join(OUT, 'sample_corrupted.dat'), 'wb') as f:
-        f.write(b3[:int(len(b3) * 0.6)])
-    print(f'{"sample_corrupted.dat":32s} {int(len(b3) * 0.6):>9,d} bytes')
+        f.write(b3[:-7])
+    print(f'{"sample_corrupted.dat":32s} {len(b3) - 7:>9,d} bytes')
     with open(os.path.join(OUT, 'not_mdf.dat'), 'w', encoding='utf-8') as f:
         f.write('this is a text file with a .dat extension\n1,2,3\n')
 

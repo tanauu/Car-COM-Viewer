@@ -12,8 +12,8 @@ from PySide6.QtWebEngineCore import (
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 APP_NAME = "VehBusLens"
-TITLE = "VehBusLens v2.4"
-VIEWER = Path(__file__).resolve().with_name("VehBusLens_v2.4.html")
+TITLE = "VehBusLens v2.5"
+VIEWER = Path(__file__).resolve().with_name("VehBusLens_v2.5.html")
 ICON = VIEWER.with_name("VehBusLens.png")
 PROFILE = "vehbuslens"
 WINDOWS_APP_ID = "tanauu.VehBusLens"
@@ -54,7 +54,7 @@ class ViewerWindow(QMainWindow):
         profile.downloadRequested.connect(self.download)
         self._shortcuts()
         page.loadFinished.connect(self.loaded)
-        # The page sets "VehBusLens v2.4" or "VehBusLens v2.4 — drive.asc" (same as the browser).
+        # The page sets "VehBusLens v2.5" or "VehBusLens v2.5 — drive.asc" (same as the browser).
         page.titleChanged.connect(lambda title: self.setWindowTitle(title or TITLE))
         # Keep the original HTML on disk untouched. No font or CDN requests.
         html = "\n".join(line for line in VIEWER.read_text(encoding="utf-8").splitlines()
