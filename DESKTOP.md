@@ -74,7 +74,11 @@ WindowsとLinuxはCtrl、macOSはCommandを押しながら次のキーを使い�
 | 6 / 7 | 診断 / Ethernet |
 | + / − / 0 | 画面の拡大 / 縮小 / 等倍 |
 
-Pythonがウィンドウ、保存先、ショートカットを管理します。描画と解析は同梱の `VehBusLens_v2.4.html` をQt WebEngineで実行します。HTMLは `app.py` と同じ場所に置いてください。外部ブラウザやローカルサーバーは不要です。
+Pythonがウィンドウ、保存先、ショートカットを管理します。描画と解析は同梱の `VehBusLens_v2.5.html` をQt WebEngineで実行します。HTMLは `app.py` と同じ場所に置いてください。外部ブラウザやローカルサーバーは不要です。
+
+### v2.5: 計測データ（ETAS INCA の MDF 3 / MDF 4）
+
+「ログを開く」やドロップで `.mf4`・`.dat`・`.mdf` を開けます。操作はブラウザ版と同じです（[README](README.ja.md#14-計測データetas-inca-の-mdf-3--mdf-4)、詳細は [docs/v2.5.md](docs/v2.5.md)）。読み込みは Qt WebEngine の中の Worker で行い、Python は使いません。CSV は OS の保存ダイアログで保存します。Windows 版の `_internal/testdata/mdf` にサンプル（`drive_sample.mf4`・`drive_sample.dat`）があります。大きなファイルではグラフに追加した信号の値だけをメモリに置きます（1 ms の信号 1 本・1 時間でおよそ 30 MB）。
 
 ### v2.4: マーカーとログ切り出し
 
@@ -114,7 +118,9 @@ Extract the branch ZIP, open a terminal in the folder containing `app.py` and ru
 
 Open `testdata/graph/many.dbc` in **DB manager**, then load `testdata/graph/many.asc`. Search for `VehSpeed` in **Graph**, add it, select a time and jump to the trace. Use **Export** to save the filtered CSV.
 
-The Python window hosts the unchanged v2.4 HTML/JavaScript engine in Qt WebEngine. Keep both files together. No external browser or web server is needed. The dedicated profile can retain databases and workspace state. Clear saved work from the Export menu on shared machines.
+The Python window hosts the unchanged v2.5 HTML/JavaScript engine in Qt WebEngine. Keep both files together. No external browser or web server is needed. The dedicated profile can retain databases and workspace state. Clear saved work from the Export menu on shared machines.
+
+v2.5 opens ETAS INCA measurement files (`.mf4`, `.dat`, `.mdf`) as in the browser ([README](README.md#14-measurement-data-etas-inca-mdf-3--mdf-4), [docs/v2.5.md](docs/v2.5.md)); reading runs in a worker inside Qt WebEngine, without Python, and CSV files go through the system save dialog. The Windows build has samples in `_internal/testdata/mdf`. Only the signals on the graph are kept in memory (about 30 MB per hour of a 1 ms signal).
 
 v2.4 event markers and **Trim Log** work as in the browser ([README](README.md#4-event-markers)). Trimmed BLF, ASC, CSV and ZIP files and marker files are saved through the system save dialog; the input log is never overwritten. After a trim, **Open the folder** shows the file in Explorer or Finder. With **one file per range**, each file gets its own save dialog, so use ZIP for many ranges.
 

@@ -61,6 +61,8 @@ npm test
 | マーカー管理のパネルが低い画面でも下までスクロールできる（カテゴリーの名前と色・既定に戻す） | `mkpanel` |
 | ログの切り出し（範囲・出力の対象・ASC/BLF/CSV/JSON・時刻・境界・ZIP・まとめて・取り消し・開き直し） | `trim`、`markers`、`gen/blf_check.py`（python-can） |
 | 製品名 VehBusLens（題名・ヘッダー・meta・旧名が画面に残らない・旧名のマーカー JSON/CSV と古い作業ファイルを読める・新しいファイルの名前） | `rename` |
+| 計測データ MDF 3 / MDF 4 の読み込み（版・ブロック・データ型・変換・圧縮・無効なサンプル・イベント・壊れたファイル・見分け・式・Worker で動くこと）。値は asammdf で読んだ参照と比べる | `mdfcore` |
+| 計測データの画面（開く・エラー・タブ・信号の一覧・検索・ECU・ラスタ・同じ名前・グラフ・カーソル・区間統計・文字の値・イベントのマーカー・CSV 縦長／横長・作業の保存と復元・英語・CAN との切り替え） | `mdf`、デスクトップ版は `desktop_smoke.py` |
 | デスクトップ版の移行（Car COM Viewer の設定・保存領域を一度だけコピー、上書きしない、失敗したら元のまま使う） | `python tests/desktop_migration.py [旧 HTML]`（Qt のテスト用フォルダで実行。CI で Linux・Windows・macOS） |
 
 ### 手で確かめる項目
@@ -114,6 +116,8 @@ npm test
 | `markers` | マーカーの画面：M キー・グラフの右クリック・ツールバー・時刻の入力で追加、入力中は M が効かない、コメントの HTML を表示しない、拡大しても位置が合う、ダブルクリックで編集、ドラッグで移動、ロック中は移動・削除できない、Shift+←/→・Enter・Esc、トレースの ⚑ とフィルターで隠れたときの知らせ、パネル（複製・検索・分類・すべて削除の確認）、JSON・CSV の出力と読み込み（別のログの警告、置き換え）、作業ファイルの保存と復元（v2.3 の作業ファイルも）、1000 件、解析結果から作る、PNG。切り出し：A–B を ASC に（プレビュー・読み直し）、フィルター＋時刻 0 の BLF（マーカーと JSON 付き）、切り出したログを開く（DB・信号・マーカーを保つ）、5 区間をマーカー名で ZIP、Esc で取り消し、英語表示 | `testdata/graph/many.*`、`testdata/workspace/many_work.json` |
 | `mkpanel` | マーカー管理のパネルで「解析結果から」「出力・読み込み」「カテゴリーの名前と色」をすべて開き、1440×900・1280×720・1366×640 の画面で最後のカテゴリーと「既定に戻す」まで届くか、一覧が 150px 以上残るか、届いた欄で名前を変えられるか | `testdata/graph/many.*`、`testdata/markers/many_markers.json` |
 | `eth` | Ethernet：コンテナあり・なしの BLF と ASC で同じ結果か、SOME/IP の信号、DoIP、タブの表示と検索、グラフへの追加、「未解読の内訳」 | `testdata/ethernet`、`gen/eth.py` |
+| `mdfcore` | MDF の読み込み（ブラウザを使わない）：`fixtures/ref/*.json` と、チャンネルごとに名前・単位・説明・ECU・件数・時刻・物理値・無効なサンプル・64 bit の警告・イベントを比べる（asammdf の参照 19 件、作った側の値 7 件。MDF 3.00〜4.30）。MDF でないファイル・版 5・途中で切れた・壊れたリンク・ループ・大きすぎる圧縮・Zstandard・CAN の生のフレームの扱い。式（eval を使わない計算と、受け付けないもの）。`mdfLib` が外の変数なしで動く（Worker と同じ） | `fixtures/` |
+| `mdf` | MDF の画面：中身で見分ける（拡張子の大文字・別の拡張子）、エラーの知らせ、使えないタブ・メニュー、一覧・検索（日本語も）・ECU・ラスタ、複数選択・ダブルクリック・重複しない、カーソル A・B と区間統計、サンプルの間・最後の後・無効な区間の値、文字の値、イベントのマーカー、CSV（縦長・横長・前の値で埋める・全体・A–B・マーカー間、BOM）、同じ名前の信号、未対応の信号の理由、作業の保存と復元（ファイルを入れない）、英語、CAN のログとの切り替えと閉じる | `fixtures/`、`data/long.asc` |
 
 ## ファイル
 
@@ -131,4 +135,9 @@ npm test
   - `blf_check.py`：書いた BLF を python-can（別の実装）で読み、元のログとフレームごとに比べる（Ethernet とマーカーは構造を直接読む）。`pip install python-can` のあと `python3 tests/gen/blf_check.py 元.asc 出力.blf [--range 開始 終了] [--offset 秒]`
   - `marker_samples.js`：`testdata/markers/` のマーカーの見本
   - `kinds.js`：いろいろな種類のフレームと、それを ASC の 4 つの書き方で書く関数（`ascfmt`・`exportall`・`tracenav` で使う）
+  - `mdf_fixtures.py`：`fixtures/` の MDF（INCA に似せた 12 信号の MDF 3.30・MDF 4.10、圧縮、DL/HL、多ラスタ、同じ名前、変換、無効なサンプル、日本語、壊れたファイル、版ごと 3.00〜4.20）。asammdf（LGPL、開発のときだけ使う。ツールには入れない）で作る。`pip install asammdf numpy` のあと `python3 tests/gen/mdf_fixtures.py`
+  - `mdf_reference.py`：asammdf で `fixtures/` を読み、`fixtures/ref/*.json` に値を書く
+  - `mdf_special.py`：asammdf では作れない形をバイト単位で作り、正解も書く（並べ替えていないレコード、VLSD、64 bit、ビッグエンディアン、入れ子の変換、MDF 4.2 の列形式、Zstandard、CAN の生のフレーム、壊れたリンク）
+  - `mdf_perf.py`：速さを測る大きな MDF（例 `--mb 900 --signals 1000 [--format dat] [--deflate]`）。`fixtures/perf/` に書く（リポジトリには入れない）
+- `fixtures/`：MDF のテストデータ（すべて合成）と参照の値 `ref/`。
 - `expected/`：正解。
