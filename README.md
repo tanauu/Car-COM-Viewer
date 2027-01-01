@@ -7,7 +7,7 @@
 <p align="center"><b>See the signals. Understand the vehicle.</b></p>
 
 <p align="center">
-<a href="https://github.com/tanauu/VehBusLens/releases/tag/v2.4"><img src="https://img.shields.io/badge/version-v2.4-0b4a8b" alt="Version v2.4"></a>
+<a href="https://github.com/tanauu/VehBusLens/releases/tag/v2.5"><img src="https://img.shields.io/badge/version-v2.5-0b4a8b" alt="Version v2.5"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2e7d32" alt="MIT License"></a>
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Web-4fb3e8" alt="Platform: Windows, macOS, Web">
 </p>
@@ -24,12 +24,12 @@ Formerly known as Car COM Viewer.
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| Windows x64 | [VehBusLens-v2.4-Windows-x64.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-Windows-x64.zip) | Extract and run `VehBusLens/VehBusLens.exe`. Python is not needed |
-| macOS | [VehBusLens-v2.4-macOS.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-macOS.zip) | Extract and open `VehBusLens.app` (needs [uv](https://docs.astral.sh/uv/); see [DESKTOP.md](DESKTOP.md#quick-start)) |
-| Web (one HTML file) | [VehBusLens_v2.4.html](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens_v2.4.html) | Open in Chrome or Edge. Works offline |
-| Sample data | [VehBusLens-v2.4-SampleData.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-SampleData.zip) | Logs, DBC/ARXML, markers and workspaces used in this README |
+| Windows x64 | [VehBusLens-v2.5-Windows-x64.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.5/VehBusLens-v2.5-Windows-x64.zip) | Extract and run `VehBusLens/VehBusLens.exe`. Python is not needed |
+| macOS | [VehBusLens-v2.5-macOS.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.5/VehBusLens-v2.5-macOS.zip) | Extract and open `VehBusLens.app` (needs [uv](https://docs.astral.sh/uv/); see [DESKTOP.md](DESKTOP.md#quick-start)) |
+| Web (one HTML file) | [VehBusLens_v2.5.html](https://github.com/tanauu/VehBusLens/releases/download/v2.5/VehBusLens_v2.5.html) | Open in Chrome or Edge. Works offline |
+| Sample data | [VehBusLens-v2.5-SampleData.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.5/VehBusLens-v2.5-SampleData.zip) | Logs, DBC/ARXML, MDF measurements, markers and workspaces used in this README |
 
-All files: [v2.4 release](https://github.com/tanauu/VehBusLens/releases/tag/v2.4) · Changes: [CHANGELOG.md](CHANGELOG.md) · Desktop details: [DESKTOP.md](DESKTOP.md)
+All files: [v2.5 release](https://github.com/tanauu/VehBusLens/releases/tag/v2.5) · Changes: [CHANGELOG.md](CHANGELOG.md) · Desktop details: [DESKTOP.md](DESKTOP.md)
 
 The demo opens five signals from a synthetic 30-second recording. Each walkthrough link reopens the same recording in a different view. Save work you want to keep as JSON before following another link.
 

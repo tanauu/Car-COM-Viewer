@@ -7,7 +7,7 @@
 <p align="center"><b>信号を可視化し、車両の動きを理解する。</b></p>
 
 <p align="center">
-<a href="https://github.com/tanauu/VehBusLens/releases/tag/v2.4"><img src="https://img.shields.io/badge/version-v2.4-0b4a8b" alt="Version v2.4"></a>
+<a href="https://github.com/tanauu/VehBusLens/releases/tag/v2.5"><img src="https://img.shields.io/badge/version-v2.5-0b4a8b" alt="Version v2.5"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2e7d32" alt="MIT License"></a>
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Web-4fb3e8" alt="Platform: Windows, macOS, Web">
 </p>
@@ -24,12 +24,12 @@ VehBusLensは、CAN・CAN FD・車載Ethernetのログをオフラインで解�
 
 | 対象 | ダウンロード | 補足 |
 | --- | --- | --- |
-| Windows x64 | [VehBusLens-v2.4-Windows-x64.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-Windows-x64.zip) | 展開して `VehBusLens/VehBusLens.exe` を起動。Pythonは不要です |
-| macOS | [VehBusLens-v2.4-macOS.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-macOS.zip) | 展開して `VehBusLens.app` を開きます（[uv](https://docs.astral.sh/uv/)が必要。[DESKTOP.md](DESKTOP.md#起動方法)） |
-| Web（HTML 1ファイル） | [VehBusLens_v2.4.html](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens_v2.4.html) | ChromeまたはEdgeで開きます。オフラインで動きます |
-| サンプルデータ | [VehBusLens-v2.4-SampleData.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.4/VehBusLens-v2.4-SampleData.zip) | このREADMEで使うログ・DBC/ARXML・マーカー・作業ファイル |
+| Windows x64 | [VehBusLens-v2.5-Windows-x64.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.5/VehBusLens-v2.5-Windows-x64.zip) | 展開して `VehBusLens/VehBusLens.exe` を起動。Pythonは不要です |
+| macOS | [VehBusLens-v2.5-macOS.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.5/VehBusLens-v2.5-macOS.zip) | 展開して `VehBusLens.app` を開きます（[uv](https://docs.astral.sh/uv/)が必要。[DESKTOP.md](DESKTOP.md#起動方法)） |
+| Web（HTML 1ファイル） | [VehBusLens_v2.5.html](https://github.com/tanauu/VehBusLens/releases/download/v2.5/VehBusLens_v2.5.html) | ChromeまたはEdgeで開きます。オフラインで動きます |
+| サンプルデータ | [VehBusLens-v2.5-SampleData.zip](https://github.com/tanauu/VehBusLens/releases/download/v2.5/VehBusLens-v2.5-SampleData.zip) | このREADMEで使うログ・DBC/ARXML・MDF計測ファイル・マーカー・作業ファイル |
 
-すべてのファイル：[v2.4 リリース](https://github.com/tanauu/VehBusLens/releases/tag/v2.4)　｜　変更履歴：[CHANGELOG.md](CHANGELOG.md)　｜　デスクトップ版の詳細：[DESKTOP.md](DESKTOP.md)
+すべてのファイル：[v2.5 リリース](https://github.com/tanauu/VehBusLens/releases/tag/v2.5)　｜　変更履歴：[CHANGELOG.md](CHANGELOG.md)　｜　デスクトップ版の詳細：[DESKTOP.md](DESKTOP.md)
 
 デモは約30秒の架空ログを読み込み、車速など5信号を表示します。各節のデモリンクは、同じログを指定の画面で開き直します。作業を残したいときは先にJSONで保存してください。
 

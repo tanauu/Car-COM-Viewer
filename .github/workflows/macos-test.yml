@@ -1,9 +1,10 @@
 name: macOS viewer verification
 on:
   push:
-    branches: [python-desktop, v2.4, feature/v2.5-mdf-support]
+    branches: [canalizer, python-desktop, v2.4, feature/v2.5-mdf-support]
     paths: ['.github/workflows/macos-test.yml', 'make_macos_app.py', 'desktop_smoke.py', 'app.py', 'VehBusLens_v2.5.html', 'tests/desktop_migration.py']
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:

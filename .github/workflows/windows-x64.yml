@@ -1,9 +1,10 @@
 name: Windows x64 desktop
 on:
   push:
-    branches: [python-desktop, v2.4, feature/v2.5-mdf-support]
+    branches: [canalizer, python-desktop, v2.4, feature/v2.5-mdf-support]
     paths: ['VehBusLens.ico', 'VehBusLens.png', 'windows_version.txt', 'app.py', 'desktop_smoke.py', 'windows_entry.py', 'VehBusLens_v2.5.html', 'tests/desktop_migration.py', '.github/workflows/windows-x64.yml']
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:

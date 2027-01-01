@@ -6,7 +6,7 @@ The Windows and macOS editions of VehBusLens (formerly Car COM Viewer). 旧製�
 
 ## Windows x64 ポータブル版
 
-Pythonをインストールせずに使う場合は、[v2.4 リリース](https://github.com/tanauu/VehBusLens/releases/tag/v2.4)から **VehBusLens-v2.4-Windows-x64.zip** をダウンロードしてください（GitHubへのログインは不要です）。最新の開発版は、GitHubにログインし、[Windowsビルド一覧](https://github.com/tanauu/VehBusLens/actions/workflows/windows-x64.yml)で成功した実行を開いてください。Artifacts から **VehBusLens-v2.4-Windows-x64** をダウンロードします（v2.4ブランチの実行は「Branch: v2.4」で絞り込めます）。ソースコードのZIPとは別です。
+Pythonをインストールせずに使う場合は、[v2.5 リリース](https://github.com/tanauu/VehBusLens/releases/tag/v2.5)から **VehBusLens-v2.5-Windows-x64.zip** をダウンロードしてください（GitHubへのログインは不要です）。最新の開発版は、GitHubにログインし、[Windowsビルド一覧](https://github.com/tanauu/VehBusLens/actions/workflows/windows-x64.yml)で成功した実行を開いてください。Artifacts から **VehBusLens-v2.5-Windows-x64** をダウンロードします（canalizerブランチの実行は「Branch: canalizer」で絞り込めます）。ソースコードのZIPとは別です。
 
 1. ZIPを右クリックして「すべて展開」を選びます。
 2. 展開した `VehBusLens` フォルダの **VehBusLens.exe** を起動します。同じ場所にある `_internal` は移動しないでください。
@@ -16,7 +16,7 @@ Pythonをインストールせずに使う場合は、[v2.4 リリース](https:
 
 ## Windows x64 portable build
 
-Download **VehBusLens-v2.4-Windows-x64.zip** (no GitHub sign-in needed) from the [v2.4 release](https://github.com/tanauu/VehBusLens/releases/tag/v2.4). For development builds, sign in to GitHub and open a successful [Windows build](https://github.com/tanauu/VehBusLens/actions/workflows/windows-x64.yml). Under Artifacts, download **VehBusLens-v2.4-Windows-x64** (filter the runs by branch `v2.4`). Extract the entire ZIP and run **VehBusLens.exe** in the `VehBusLens` folder, next to its `_internal` folder. The taskbar and Explorer show the VehBusLens icon. The sample files are under `_internal/testdata`. This unsigned build includes Python and Qt. Build artifacts expire.
+Download **VehBusLens-v2.5-Windows-x64.zip** (no GitHub sign-in needed) from the [v2.5 release](https://github.com/tanauu/VehBusLens/releases/tag/v2.5). For development builds, sign in to GitHub and open a successful [Windows build](https://github.com/tanauu/VehBusLens/actions/workflows/windows-x64.yml). Under Artifacts, download **VehBusLens-v2.5-Windows-x64** (filter the runs by branch `canalizer`). Extract the entire ZIP and run **VehBusLens.exe** in the `VehBusLens` folder, next to its `_internal` folder. The taskbar and Explorer show the VehBusLens icon. The sample files are under `_internal/testdata`. This unsigned build includes Python and Qt. Build artifacts expire.
 
 ## 起動方法
 
@@ -32,7 +32,7 @@ py -3.12 -m venv .venv
 
 ### macOSでFinderから起動する場合
 
-[v2.4 リリース](https://github.com/tanauu/VehBusLens/releases/tag/v2.4)の **VehBusLens-v2.4-macOS.zip**（[macOSの検証ビルド](https://github.com/tanauu/VehBusLens/actions/workflows/macos-test.yml)の Artifacts と同じ）は、下の手順で作るアプリと同じものです。展開して「VehBusLens.app」をダブルクリックします。Finder・Dock・メニューバーには VehBusLens と表示されます。[uv](https://docs.astral.sh/uv/) のインストールが必要で、初回起動時に uv が Python と依存パッケージを取得します。
+[v2.5 リリース](https://github.com/tanauu/VehBusLens/releases/tag/v2.5)の **VehBusLens-v2.5-macOS.zip**（[macOSの検証ビルド](https://github.com/tanauu/VehBusLens/actions/workflows/macos-test.yml)の Artifacts と同じ）は、下の手順で作るアプリと同じものです。展開して「VehBusLens.app」をダブルクリックします。Finder・Dock・メニューバーには VehBusLens と表示されます。[uv](https://docs.astral.sh/uv/) のインストールが必要で、初回起動時に uv が Python と依存パッケージを取得します。
 
 このアプリはAppleの開発者署名・公証を受けていないため、ダウンロードしたものを初めて開くと「Appleは、“VehBusLens.app”にMacに損害を与えたり、プライバシーを侵害する可能性のあるマルウェアが含まれていないことを検証できませんでした。」と表示されます。「完了」を押してから、次のどちらかで開いてください。
 
@@ -124,7 +124,7 @@ v2.5 opens ETAS INCA measurement files (`.mf4`, `.dat`, `.mdf`) as in the browse
 
 v2.4 event markers and **Trim Log** work as in the browser ([README](README.md#4-event-markers)). Trimmed BLF, ASC, CSV and ZIP files and marker files are saved through the system save dialog; the input log is never overwritten. After a trim, **Open the folder** shows the file in Explorer or Finder. With **one file per range**, each file gets its own save dialog, so use ZIP for many ranges.
 
-**VehBusLens-v2.4-macOS.zip** in the [v2.4 release](https://github.com/tanauu/VehBusLens/releases/tag/v2.4) contains `VehBusLens.app`, the same app bundle that `make_macos_app.py` creates. Finder, the Dock and the menu bar show VehBusLens. It is not signed or notarized by Apple, so macOS says it cannot verify that the app is free of malware. Click Done, then open **System Settings → Privacy & Security**, and under Security click **Open Anyway** next to "VehBusLens.app" was blocked; confirm with your password and **Open Anyway** again (on macOS 14 and earlier, right-click the app and choose Open). Alternatively run `xattr -dr com.apple.quarantine "VehBusLens.app"` in its folder, which removes only the download mark. An app you build yourself with `python3 make_macos_app.py` is not downloaded, so it opens without this message.
+**VehBusLens-v2.5-macOS.zip** in the [v2.5 release](https://github.com/tanauu/VehBusLens/releases/tag/v2.5) contains `VehBusLens.app`, the same app bundle that `make_macos_app.py` creates. Finder, the Dock and the menu bar show VehBusLens. It is not signed or notarized by Apple, so macOS says it cannot verify that the app is free of malware. Click Done, then open **System Settings → Privacy & Security**, and under Security click **Open Anyway** next to "VehBusLens.app" was blocked; confirm with your password and **Open Anyway** again (on macOS 14 and earlier, right-click the app and choose Open). Alternatively run `xattr -dr com.apple.quarantine "VehBusLens.app"` in its folder, which removes only the download mark. An app you build yourself with `python3 make_macos_app.py` is not downloaded, so it opens without this message.
 
 ## Upgrading from Car COM Viewer
 
