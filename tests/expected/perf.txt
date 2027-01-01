@@ -1,0 +1,12 @@
+file: 130 MB
+load     within 30 s: yes
+loaded: 2,000,000 件を N 秒で読込 | 2,000,000 / 2,000,000 件
+anomaly  within 3 s: yes
+anomaly: エラー 0 / 警告 1 / 情報 0
+filter   within 3 s: yes
+filter: 81,482 / 2,000,000 件
+cond     within 5 s: yes
+cond: 成立 289 回 · 計 158.950 s
+graph    within 3 s: yes
+graph: ⋮⋮Engine.Speed線×
+page errors: none

@@ -1,0 +1,43 @@
+badge after loading: 10
+count: エラー 4 / 警告 6 / 情報 2
+--- all
+エラー | 途切れ | 1.995000 | 1 | 100 | Engine | 最長 160.0 ms 来なかった（周期 10.0 ms の 16 倍） | 2
+エラー | エラーフレーム | 6.500000 | 1 |  |  | 12 件（1 秒間に最大 12 件） | 12
+エラー | 送信停止 | 6.983000 | 1 | 200 | Brake | 6.983 s から来ない（ログの終わりまで 3.012 s、周期 20.0 ms） | 1
+エラー | バス負荷が高い | 8.003000 | 1 |  |  | 最大 94.6%（8.0 s から 100 ms）。70% を超えた区間が 2 個。ビットレートはログにないので 500 kbit/s と仮定 | 2
+警告 | 否定応答 | 2.710000 | 1 | 7E8 |  | SecurityAccess: NRC 35 invalidKey | 1
+警告 | 応答なし | 3.200000 | 1 | 7E0 |  | RoutineControl（31 01 FF 00）に応答なし | 1
+警告 | DB と違う長さ | 4.006000 | 1 | 400 | Status | DB は 8 バイト、ログは 6 バイト | 5
+警告 | ISO-TP の誤り | 4.200000 | 1 | 7E8 |  | 最初のフレームのない続きのフレーム | 1
+警告 | 範囲外の値 | 6.010000 | 1 | 101 | Vehicle.VehSpeed | 300 km/h になった（DB の範囲 0〜250 km/h、6 回） | 6
+警告 | 長さの変化 | 8.008000 | 1 | 500 |  | 長さ 4・8 バイトが混ざっている（1 回変わった） | 1
+情報 | 周期より早い送信 | 1.009000 | 1 | 150 | Steering | 周期 20.0 ms の半分より短い間隔が 3 回 | 3
+情報 | 途中から開始 | 3.004000 | 1 | 300 | Body | 3.004 s に初めて来た（ログの始まりから 3.001 s、周期 100.0 ms） | 1
+errors only: 途切れ, エラーフレーム, 送信停止, バス負荷が高い
+kind range: 1 row
+kind options: 全て, 途切れ, 送信停止, 途中から開始, 周期より早い送信, 長さの変化, DB と違う長さ, エラーフレーム, 範囲外の値, バス負荷が高い, 否定応答, 応答なし, ISO-TP の誤り
+detail: エラー 途切れ Ch1 100 Engine 最長 160.0 ms 来なかった（周期 10.0 ms の 16 倍） 周期送信のメッセージ（間隔の 8 割以上が周期の 0.5〜1.5 倍）で、周期の 3 倍を超えて間が空いた所。周期の 10 倍以上空いたらエラー。周期は最初の 256 回の間隔の中央値。 トレースで表
+times: 1.995, 4.995
+trace: trace | filter 100 | selected 1.995000 10.00 1 100
+time button: 6.525000 10.00 1 100 Engine
+graph: graph | ⋮⋮Vehicle.VehSpeed線× | range 5.510 ~ 6.510
+graph (bus load): ⋮⋮Vehicle.VehSpeed線×⋮⋮Ch1 バス負荷線×
+en count: 4 errors / 6 warnings / 2 info
+en rows:
+Error | Gap | Silent for up to 160.0 ms (16 times the 10.0 ms period) | 2
+Error | Error frames | 12 frames (up to 12 in one second) | 12
+Error | Stopped | Not seen after 6.983 s (3.012 s before the end of the log, period 20.0 ms) | 1
+Error | High bus load | Up to 94.6% (100 ms from 8.0 s). 2 intervals above 70%. The bit rate is not in the log, so 500 kbit/s is assumed | 2
+Warning | Negative response | SecurityAccess: NRC 35 invalidKey | 1
+Warning | No response | No response to RoutineControl (31 01 FF 00) | 1
+Warning | Length differs from the DB | 8 bytes in the DB, 6 bytes in the log | 5
+Warning | ISO-TP error | Consecutive frame without a first frame | 1
+Warning | Out of range | Reached 300 km/h (DB range 0 to 250 km/h, 6 times) | 6
+Warning | Length changes | Lengths 4, 8 bytes are mixed (changed 1 time) | 1
+Info | Faster than the period | 3 intervals shorter than half the 20.0 ms period | 3
+Info | Started late | First seen at 3.004 s (3.001 s after the start of the log, period 100.0 ms) | 1
+en detail: Warning Negative response Ch1 7E8 SecurityAccess: NRC 35 invalidKey Negative diagnostic responses (except NRC 0x78, resp
+japanese left: none
+without DB: 途切れ 100, エラーフレーム , 送信停止 200, バス負荷が高い , 否定応答 7E8, 応答なし 7E0, 長さの変化 400, ISO-TP の誤り 7E8, 長さの変化 500, 周期より早い送信 150, 途中から開始 300
+closed: ログを読み込むと、気になる点を自動で探して一覧にします | badge ""
+page errors: none

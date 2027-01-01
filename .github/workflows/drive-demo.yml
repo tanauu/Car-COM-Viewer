@@ -1,0 +1,53 @@
+name: CAN graph and trace demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [canalizer, v2.4, feature/v2.5-mdf-support]
+    paths:
+      - '.github/workflows/drive-demo.yml'
+      - 'scripts/drive-*.cjs'
+      - 'testdata/graph/many.*'
+      - 'testdata/ethernet/eth.*'
+      - 'VehBusLens_v2.5.html'
+permissions:
+  contents: read
+concurrency: drive-demo
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          node scripts/drive-demo.cjs
+          node scripts/drive-check.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-demo
+          path: _site/
+  publish:
+    if: github.ref == 'refs/heads/canalizer'
+    needs: check
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: drive-demo
+          path: built
+      - run: |
+          cp built/index.html built/*.png built/drive.asc built/many.dbc built/eth.arxml .
+          git add index.html *-en.png *-ja.png drive.asc many.dbc eth.arxml
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh CAN graph and trace demo'
+          git push origin HEAD:gh-pages

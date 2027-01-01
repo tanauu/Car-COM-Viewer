@@ -1,0 +1,11 @@
+empty csv: グラフに信号がありません
+range csv: long_graph_10.000-12.000.csv 201 rows | matches ASC
+png: long_graph_10.000-12.000.png png=true 980x420 | width = canvas width x dpr: true
+cursor csv: long_graph_10.5219-11.3816.csv 86 rows | matches ASC
+png with cursor table: png=true 980x531 | taller than without: true
+menu csv same: true
+menu png: png=true
+menu png from the trace tab: png=true | same size as before: true | tab now graph
+stats csv: ch,id,ext,name,count,avg_ms,min_ms,max_ms,last_data / 1,300,0,Engine,3000,10.000,10.000,10.000,C7 99 C8 00 00 00 00 00
+header after hiding: time_s,Engine.Speed [km/h],Engine.Rpm [rpm]
+page errors: none

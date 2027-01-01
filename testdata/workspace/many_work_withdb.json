@@ -1,0 +1,225 @@
+{
+ "app": "CAN log analyzer",
+ "v": 1,
+ "at": "2026-12-28T09:00:00.000Z",
+ "log": "many.asc",
+ "tab": "graph",
+ "f": {
+  "fId": "200,210",
+  "fCh": "",
+  "fDir": "",
+  "fTyp": "",
+  "fData": "",
+  "fCond": "VehSpeed > 80",
+  "eId": "",
+  "ePgn": "",
+  "eSa": "",
+  "eDa": "",
+  "eCh": "",
+  "dIds": "7DF,7E0-7EF,18DA0000-18DBFFFF",
+  "dFc": false,
+  "dKind": "",
+  "dSvc": "",
+  "xCh": "",
+  "xProto": "",
+  "xMt": "",
+  "xDk": "",
+  "xQ": ""
+ },
+ "xm": "f",
+ "busw": 0.1,
+ "brt": [],
+ "g": {
+  "ser": [
+   {
+    "col": "#2a8fd6",
+    "dig": false,
+    "hid": false,
+    "key": 4294967808,
+    "label": "Powertrain.VehSpeed",
+    "sig": {
+     "name": "VehSpeed",
+     "start": 0,
+     "len": 16,
+     "intel": true,
+     "signed": false,
+     "factor": 0.01,
+     "offset": 0,
+     "min": 0,
+     "max": 300,
+     "unit": "km/h",
+     "vt": 0,
+     "vals": null,
+     "mux": null,
+     "muxVal": null
+    }
+   },
+   {
+    "col": "#ff7a1a",
+    "dig": false,
+    "hid": false,
+    "key": 4294967808,
+    "label": "Powertrain.EngRpm",
+    "sig": {
+     "name": "EngRpm",
+     "start": 16,
+     "len": 16,
+     "intel": true,
+     "signed": false,
+     "factor": 0.25,
+     "offset": 0,
+     "min": 0,
+     "max": 8000,
+     "unit": "rpm",
+     "vt": 0,
+     "vals": null,
+     "mux": null,
+     "muxVal": null
+    }
+   },
+   {
+    "col": "#1d9a5b",
+    "dig": false,
+    "hid": false,
+    "key": 4294967808,
+    "label": "Powertrain.Throttle",
+    "sig": {
+     "name": "Throttle",
+     "start": 32,
+     "len": 8,
+     "intel": true,
+     "signed": false,
+     "factor": 0.4,
+     "offset": 0,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "vt": 0,
+     "vals": null,
+     "mux": null,
+     "muxVal": null
+    }
+   },
+   {
+    "col": "#c2417e",
+    "dig": true,
+    "hid": false,
+    "key": 4294967824,
+    "label": "Body.Brake",
+    "sig": {
+     "name": "Brake",
+     "start": 4,
+     "len": 1,
+     "intel": true,
+     "signed": false,
+     "factor": 1,
+     "offset": 0,
+     "min": 0,
+     "max": 1,
+     "unit": "",
+     "vt": 0,
+     "vals": {
+      "__map": [
+       [
+        0,
+        "OFF"
+       ],
+       [
+        1,
+        "ON"
+       ]
+      ]
+     },
+     "mux": null,
+     "muxVal": null
+    }
+   },
+   {
+    "col": "#7a5cd6",
+    "dig": true,
+    "hid": false,
+    "key": 4294967824,
+    "label": "Body.Gear",
+    "sig": {
+     "name": "Gear",
+     "start": 0,
+     "len": 4,
+     "intel": true,
+     "signed": false,
+     "factor": 1,
+     "offset": 0,
+     "min": 0,
+     "max": 15,
+     "unit": "",
+     "vt": 0,
+     "vals": {
+      "__map": [
+       [
+        0,
+        "P"
+       ],
+       [
+        1,
+        "R"
+       ],
+       [
+        2,
+        "N"
+       ],
+       [
+        3,
+        "D"
+       ],
+       [
+        4,
+        "S"
+       ]
+      ]
+     },
+     "mux": null,
+     "muxVal": null
+    }
+   },
+   {
+    "col": "#c9a100",
+    "dig": false,
+    "hid": true,
+    "key": 4294967840,
+    "label": "Chassis.Steer",
+    "sig": {
+     "name": "Steer",
+     "start": 0,
+     "len": 16,
+     "intel": true,
+     "signed": true,
+     "factor": 0.1,
+     "offset": 0,
+     "min": -780,
+     "max": 780,
+     "unit": "deg",
+     "vt": 0,
+     "vals": null,
+     "mux": null,
+     "muxVal": null
+    }
+   }
+  ],
+  "v0": 5,
+  "v1": 15,
+  "cur": 8.0,
+  "cur2": 12.0
+ },
+ "dbs": [
+  {
+   "name": "many.dbc",
+   "ch": 0,
+   "src": "many.dbc"
+  }
+ ],
+ "files": [
+  {
+   "name": "many.dbc",
+   "txt": "VERSION \"\"\n\nBO_ 512 Powertrain: 8 ECU\n SG_ VehSpeed : 0|16@1+ (0.01,0) [0|300] \"km/h\" Vector__XXX\n SG_ EngRpm : 16|16@1+ (0.25,0) [0|8000] \"rpm\" Vector__XXX\n SG_ Throttle : 32|8@1+ (0.4,0) [0|100] \"%\" Vector__XXX\n SG_ CoolantT : 40|8@1+ (1,-40) [-40|215] \"degC\" Vector__XXX\n SG_ OilP : 48|8@1+ (0.05,0) [0|12] \"bar\" Vector__XXX\n SG_ Torque : 56|8@1+ (2,-100) [-100|400] \"Nm\" Vector__XXX\nBO_ 528 Body: 8 ECU\n SG_ Gear : 0|4@1+ (1,0) [0|15] \"\" Vector__XXX\n SG_ Brake : 4|1@1+ (1,0) [0|1] \"\" Vector__XXX\n SG_ DoorFL : 5|1@1+ (1,0) [0|1] \"\" Vector__XXX\n SG_ DoorFR : 6|1@1+ (1,0) [0|1] \"\" Vector__XXX\n SG_ Ignition : 7|1@1+ (1,0) [0|1] \"\" Vector__XXX\n SG_ TurnSig : 8|2@1+ (1,0) [0|3] \"\" Vector__XXX\n SG_ Wiper : 10|2@1+ (1,0) [0|3] \"\" Vector__XXX\n SG_ DriveMode : 12|3@1+ (1,0) [0|7] \"\" Vector__XXX\nBO_ 544 Chassis: 8 ECU\n SG_ Steer : 0|16@1- (0.1,0) [-780|780] \"deg\" Vector__XXX\n SG_ YawRate : 16|16@1- (0.01,0) [-100|100] \"deg/s\" Vector__XXX\n SG_ LatAcc : 32|8@1- (0.1,0) [-12|12] \"m/s2\" Vector__XXX\n SG_ BattV : 40|8@1+ (0.1,0) [0|25] \"V\" Vector__XXX\n SG_ Fuel : 48|8@1+ (0.5,0) [0|100] \"%\" Vector__XXX\n SG_ AbsActive : 56|1@1+ (1,0) [0|1] \"\" Vector__XXX\n\nVAL_ 528 Gear 0 \"P\" 1 \"R\" 2 \"N\" 3 \"D\" 4 \"S\" ;\nVAL_ 528 Brake 0 \"OFF\" 1 \"ON\" ;\nVAL_ 528 TurnSig 0 \"Off\" 1 \"Left\" 2 \"Right\" 3 \"Hazard\" ;\nVAL_ 528 Wiper 0 \"Off\" 1 \"Int\" 2 \"Low\" 3 \"High\" ;\nVAL_ 528 DriveMode 0 \"Eco\" 1 \"Normal\" 2 \"Sport\" 3 \"Snow\" ;\n"
+  }
+ ]
+}

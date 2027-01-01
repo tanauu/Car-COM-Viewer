@@ -1,0 +1,112 @@
+{
+ "app": "VehBusLens",
+ "kind": "markers",
+ "v": 1,
+ "log": {
+  "name": "many.asc",
+  "size": 310583,
+  "frames": 4800,
+  "eth": 0,
+  "duration": 29.99
+ },
+ "categories": [
+  {
+   "key": "general",
+   "ja": "一般",
+   "en": "General",
+   "color": "#2a7fd6"
+  },
+  {
+   "key": "normal",
+   "ja": "正常",
+   "en": "Normal",
+   "color": "#1d9a5b"
+  },
+  {
+   "key": "warning",
+   "ja": "注意",
+   "en": "Warning",
+   "color": "#f08c00"
+  },
+  {
+   "key": "error",
+   "ja": "異常",
+   "en": "Error",
+   "color": "#e5482d"
+  },
+  {
+   "key": "review",
+   "ja": "確認事項",
+   "en": "Review",
+   "color": "#8a4fd6"
+  },
+  {
+   "key": "other",
+   "ja": "その他",
+   "en": "Other",
+   "color": "#8a96a3"
+  }
+ ],
+ "markers": [
+  {
+   "id": 1,
+   "time": 0.901,
+   "title": "IG ON",
+   "comment": "Ignition 0 → 1 / イグニッション ON",
+   "category": "normal",
+   "color": null,
+   "visible": true,
+   "locked": false,
+   "created": "2026-12-31T00:00:00.000Z",
+   "updated": "2026-12-31T00:00:00.000Z"
+  },
+  {
+   "id": 2,
+   "time": 2.001,
+   "title": "Acceleration Start",
+   "comment": "Gear 0 → 1, VehSpeed rising / 加速開始",
+   "category": "general",
+   "color": null,
+   "visible": true,
+   "locked": false,
+   "created": "2026-12-31T00:00:00.000Z",
+   "updated": "2026-12-31T00:00:00.000Z"
+  },
+  {
+   "id": 3,
+   "time": 4.001,
+   "title": "Gear Change",
+   "comment": "Gear 2 → 3 / 変速",
+   "category": "general",
+   "color": null,
+   "visible": true,
+   "locked": false,
+   "created": "2026-12-31T00:00:00.000Z",
+   "updated": "2026-12-31T00:00:00.000Z"
+  },
+  {
+   "id": 4,
+   "time": 4.64,
+   "title": "High Speed",
+   "comment": "VehSpeed ≥ 100 km/h / 高速域",
+   "category": "review",
+   "color": null,
+   "visible": true,
+   "locked": false,
+   "created": "2026-12-31T00:00:00.000Z",
+   "updated": "2026-12-31T00:00:00.000Z"
+  },
+  {
+   "id": 5,
+   "time": 8.701,
+   "title": "Brake ON",
+   "comment": "Brake 0 → 1 / ブレーキ ON",
+   "category": "warning",
+   "color": null,
+   "visible": true,
+   "locked": false,
+   "created": "2026-12-31T00:00:00.000Z",
+   "updated": "2026-12-31T00:00:00.000Z"
+  }
+ ]
+}

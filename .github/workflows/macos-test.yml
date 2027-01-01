@@ -1,0 +1,140 @@
+name: macOS viewer verification
+on:
+  push:
+    branches: [canalizer, python-desktop, v2.4, feature/v2.5-mdf-support]
+    paths: ['.github/workflows/macos-test.yml', 'make_macos_app.py', 'desktop_smoke.py', 'app.py', 'VehBusLens_v2.5.html', 'tests/desktop_migration.py']
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  mac:
+    # Apple Silicon (macos-15) checks the start without Rosetta. GitHub's arm64 macOS runners
+    # are sometimes not available at all ("not acquired by a runner"), so that leg may fail
+    # without failing the run; the Intel leg (macos-15-intel) always runs and makes the ZIP.
+    # The ZIP is the same on both: a zsh launcher, Python files, the HTML and the icons.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.runner == 'macos-15' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare Python and Qt
+        run: |
+          uname -m
+          python -m pip install uv
+          mkdir -p "$HOME/.local/bin"
+          ln -sf "$(command -v uv)" "$HOME/.local/bin/uv"
+          uv run --no-project --python 3.12 --with-requirements requirements.txt python -c 'import PySide6; print(PySide6.__version__)'
+      - name: Test real CAN fixtures and CSV export
+        run: uv run --no-project --python 3.12 --with-requirements requirements.txt desktop_smoke.py
+      - name: Settings and browser storage of Car COM Viewer carry over
+        run: |
+          git fetch --depth=1 origin tag v2.4
+          git show v2.4:Car_COM_Viewer_v2.4.html > "$RUNNER_TEMP/old_viewer.html"
+          uv run --no-project --python 3.12 --with-requirements requirements.txt tests/desktop_migration.py "$RUNNER_TEMP/old_viewer.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-graph-preview-${{ matrix.runner }}
+          path: desktop-test.png
+      - name: Launch the bundled macOS executable and verify its icons
+        run: |
+          python make_macos_app.py "VehBusLens.app"
+          plutil -lint "VehBusLens.app/Contents/Info.plist"
+          for k in CFBundleName CFBundleDisplayName CFBundleExecutable CFBundleIdentifier CFBundleIconFile CFBundleShortVersionString; do
+            echo "$k = $(plutil -extract $k raw VehBusLens.app/Contents/Info.plist)"
+          done
+          test "$(plutil -extract CFBundleName raw VehBusLens.app/Contents/Info.plist)" = VehBusLens
+          test "$(plutil -extract CFBundleDisplayName raw VehBusLens.app/Contents/Info.plist)" = VehBusLens
+          test "$(plutil -extract CFBundleExecutable raw VehBusLens.app/Contents/Info.plist)" = VehBusLens
+          test "$(plutil -extract CFBundleIdentifier raw VehBusLens.app/Contents/Info.plist)" = io.github.tanauu.vehbuslens
+          test "$(plutil -extract CFBundleIconFile raw VehBusLens.app/Contents/Info.plist)" = VehBusLens.icns
+          test "$(plutil -extract CFBundleShortVersionString raw VehBusLens.app/Contents/Info.plist)" = 2.5
+          "VehBusLens.app/Contents/MacOS/VehBusLens" --check-paths
+          sips -g pixelWidth "VehBusLens.app/Contents/Resources/VehBusLens.icns" | grep "pixelWidth: 1024"
+          # Instrument this temporary CI copy only. Check rendered content and
+          # Qt's actual application icon instead of matching process names.
+          python - <<'PY'
+          from pathlib import Path
+          f = Path("VehBusLens.app/Contents/Resources/app.py")
+          src = f.read_text()
+          check = """
+              def verify_loaded(ok):
+                  assert ok and not app.windowIcon().pixmap(32, 32).isNull()
+                  assert window.windowTitle() == "VehBusLens v2.5", window.windowTitle()
+                  def verify_header(width):
+                      if width == 64:
+                          VIEWER.with_name("launch-ok").write_text("ready")
+                          app.quit()
+                  window.web.page().runJavaScript("document.querySelector('header h1 img').naturalWidth", verify_header)
+              window.web.page().loadFinished.connect(verify_loaded)
+          """
+          assert src.count("    window.show()") == 1
+          f.write_text(src.replace("    window.show()", check + "    window.show()"))
+          PY
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/VehBusLens.app/Contents/MacOS/VehBusLens" &
+          pid=$!
+          for i in {1..90}; do
+            if test -f "$GITHUB_WORKSPACE/VehBusLens.app/Contents/Resources/launch-ok"; then
+              echo 'Viewer loaded the bundled icon and HTML header'
+              exit 0
+            fi
+            kill -0 "$pid" || break
+            sleep 1
+          done
+          echo '--- launcher.log'; cat "$HOME/Library/Logs/VehBusLens/launcher.log" || true
+          exit 1
+      # Finder starts the app through Launch Services, with its own environment
+      # (this is where it used to run under Rosetta and never finish loading).
+      - name: Open the application through Launch Services (as Finder does)
+        run: |
+          app="$GITHUB_WORKSPACE/VehBusLens.app"
+          rm -f "$app/Contents/Resources/launch-ok"
+          mkdir -p "$HOME/Library/Logs/VehBusLens"; : > "$HOME/Library/Logs/VehBusLens/launcher.log"
+          # If start-up hangs, Python prints where it is waiting (into the launcher log).
+          python - "$app/Contents/Resources/app.py" <<'PY'
+          import sys
+          from pathlib import Path
+          f = Path(sys.argv[1])
+          f.write_text("import faulthandler; faulthandler.dump_traceback_later(45)\n" + f.read_text())
+          PY
+          plutil -extract LSRequiresNativeExecution raw "$app/Contents/Info.plist" | grep true
+          open -n "$app"
+          for i in {1..90}; do
+            if test -f "$app/Contents/Resources/launch-ok"; then
+              echo 'Launch Services started the viewer'
+              cat "$HOME/Library/Logs/VehBusLens/launcher.log"
+              grep -q 'menu bar name: VehBusLens' "$HOME/Library/Logs/VehBusLens/launcher.log" || { echo '::error::menu bar name not set'; exit 1; }
+              exit 0
+            fi
+            sleep 1
+          done
+          echo '--- launcher.log'; cat "$HOME/Library/Logs/VehBusLens/launcher.log" || true
+          echo '--- processes'; ps -axo pid,etime,command | grep -i -E 'VehBusLens|uv |python|QtWebEngine|osascript' | grep -v grep || true
+          for pid in $(pgrep -f 'MacOS/Python app[.]py'); do
+            echo "--- native stack of $pid"; sample "$pid" 2 -file "$RUNNER_TEMP/sample.txt" >/dev/null 2>&1 && sed -n '1,120p' "$RUNNER_TEMP/sample.txt"
+          done
+          exit 1
+      # A clean copy of the app (the steps above changed the tested one) for download
+      - name: Package the macOS app
+        if: matrix.runner == 'macos-15-intel'
+        run: |
+          python make_macos_app.py "dist/VehBusLens.app"
+          cp LICENSE DESKTOP.md dist/
+          cd dist && ditto -c -k --sequesterRsrc --keepParent "VehBusLens.app" ../VehBusLens-v2.5-macOS.zip
+          cd .. && zip -j VehBusLens-v2.5-macOS.zip dist/LICENSE dist/DESKTOP.md
+      - uses: actions/upload-artifact@v4
+        if: matrix.runner == 'macos-15-intel'
+        with:
+          name: VehBusLens-v2.5-macOS
+          path: VehBusLens-v2.5-macOS.zip
+          if-no-files-found: error

@@ -1,0 +1,36 @@
+title (no log): VehBusLens v2.5
+application-name=VehBusLens
+description=VehBusLens is a lightweight, offline automotive network and signal analyzer supporting CAN, CAN FD, Automotive Ethernet, SOME/IP, UDS, BLF, ASC, DBC and AUTOSAR ARXML.
+og:type=website
+og:site_name=VehBusLens
+og:title=VehBusLens v2.5 — Automotive Network & Signal Analyzer
+og:description=See the signals. Understand the vehicle. Offline analyzer for CAN, CAN FD and Automotive Ethernet logs (BLF, ASC, DBC, AUTOSAR ARXML).
+og:url=https://tanauu.github.io/VehBusLens/
+og:image=https://tanauu.github.io/VehBusLens/graph-en.png
+favicon: image/png embedded
+external requests in the page: none (web fonts only, optional)
+wide: header 54px | "VehBusLensv2.5 Automotive Network & Signal Analyzer" | subtitle shown | aria "VehBusLens v2.5 — Automotive Network & Signal Analyzer"
+old name on screen (ja): none
+4,800 件を N 秒で読込
+title (log): VehBusLens v2.5 — many.asc
+legacy many_markers_car_com_viewer.json ({  "app": "Car COM Viewer",…): マーカーの読み込み many_markers_car_com_viewer.json から 5 件 キャンセル 読み込む
+   マーカー 5 件を読み込みました
+  markers: 0.901 IG ON, 2.001 Acceleration Start, 4.001 Gear Change, 4.640 High Speed, 8.701 Brake ON
+legacy many_markers_car_com_viewer.csv (# Car COM Viewer markers,name=many.asc,s…): マーカーの読み込み many_markers_car_com_viewer.csv から 5 件 キャンセル 読み込む
+   マーカー 5 件を読み込みました
+  markers: 0.901 IG ON, 2.001 Acceleration Start, 4.001 Gear Change, 4.640 High Speed, 8.701 Brake ON
+export json: many_markers.json | app VehBusLens | kind markers | v 1 | markers 0.901 IG ON, 2.001 Acceleration Start, 4.001 Gear Change, 4.64 High Speed, 8.701 Brake ON | same markers as the sample: yes
+export csv: many_markers.csv | # VehBusLens markers,name=many.asc,size=310583,frames=4800,eth=0,duration=29.99
+old workspace: 作業を復元（グラフの信号 6 件）
+  after: tab graph | graph 6 signals | fId=200,210
+new workspace: many_work.json | app CAN log analyzer | product VehBusLens | v 1
+  reopen: マーカー 5 件 / 作業を復元（グラフの信号 6 件）
+  with app=VehBusLens: マーカー 5 件 / 作業を復元（グラフの信号 6 件）
+  not a work file: このツールの作業ファイルではありません
+trim note source: uses the product name | VehBusLens 2.5
+old name on screen after work (ja): none
+en: header 54px | "VehBusLensv2.5 Automotive Network & Signal Analyzer" | subtitle shown | aria "VehBusLens v2.5 — Automotive Network & Signal Analyzer" | title VehBusLens v2.5 — many.asc
+old name on screen (en): none
+1024px: header 54px | "VehBusLensv2.5" | subtitle hidden | aria "VehBusLens v2.5 — Automotive Network & Signal Analyzer"
+600px: header 119px | "VehBusLensv2.5" | subtitle hidden | aria "VehBusLens v2.5 — Automotive Network & Signal Analyzer"
+page errors: none

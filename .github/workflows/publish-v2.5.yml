@@ -1,0 +1,146 @@
+name: Publish VehBusLens v2.5
+# Creates the tag v2.5 at this commit and the GitHub release "VehBusLens v2.5" with:
+#   VehBusLens_v2.5.html, VehBusLens-v2.5-Windows-x64.zip, VehBusLens-v2.5-macOS.zip,
+#   VehBusLens-v2.5-SampleData.zip, VehBusLens_v2.5_demo.html (CAN), VehBusLens_v2.5_mdf_demo.html (MDF).
+# The Windows and macOS builds run in this same workflow run (the build workflows are called),
+# so every file comes from this commit. If the tag or the release v2.5 already exists, nothing is
+# changed. Earlier releases (v2.4, v2.3) are never touched. GitHub Pages is published separately
+# by drive-demo.yml on canalizer.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/v2.5-mdf-support]
+    paths: ['.github/workflows/publish-v2.5.yml']
+permissions:
+  contents: read
+concurrency: publish-vehbuslens-v2-5
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Stop if v2.5 already exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R=$GITHUB_REPOSITORY
+          if gh api "repos/$R/git/ref/tags/v2.5" >/dev/null 2>&1; then echo '::error::tag v2.5 already exists; nothing changed'; exit 1; fi
+          if gh api "repos/$R/releases/tags/v2.5" >/dev/null 2>&1; then echo '::error::release v2.5 already exists; nothing changed'; exit 1; fi
+          echo "v2.5 is new; building from ${GITHUB_SHA::7}"
+  demo:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          node scripts/drive-demo.cjs
+          node scripts/drive-check.cjs
+          node scripts/build-demo.cjs mdf
+          grep -q '<title>VehBusLens v2.5</title>' _site/index.html
+          grep -q '<title>VehBusLens v2.5</title>' _site/mdf.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-vehbuslens-v2.5
+          path: _site/
+  windows:
+    needs: guard
+    uses: ./.github/workflows/windows-x64.yml
+  macos:
+    needs: guard
+    uses: ./.github/workflows/macos-test.yml
+  release:
+    needs: [demo, windows, macos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-vehbuslens-v2.5
+          path: built
+      - uses: actions/download-artifact@v4
+        with:
+          name: VehBusLens-v2.5-Windows-x64
+          path: win/VehBusLens
+      - uses: actions/download-artifact@v4
+        with:
+          name: VehBusLens-v2.5-macOS
+          path: mac
+      - name: Make the release files
+        run: |
+          set -eu
+          test -f win/VehBusLens/VehBusLens.exe && test -d win/VehBusLens/_internal && test -f win/VehBusLens/LICENSE && test -f win/VehBusLens/DESKTOP.md && test -d win/VehBusLens/licenses
+          test -f win/VehBusLens/_internal/VehBusLens_v2.5.html && test -f win/VehBusLens/_internal/testdata/mdf/drive_sample.mf4
+          unzip -l mac/VehBusLens-v2.5-macOS.zip | grep -q 'VehBusLens.app/Contents/MacOS/VehBusLens'
+          unzip -p mac/VehBusLens-v2.5-macOS.zip 'VehBusLens.app/Contents/Info.plist' | grep -A1 CFBundleShortVersionString | grep -q '2.5'
+          mkdir assets
+          (cd win && zip -qr ../assets/VehBusLens-v2.5-Windows-x64.zip VehBusLens)
+          cp mac/VehBusLens-v2.5-macOS.zip assets/
+          cp VehBusLens_v2.5.html assets/
+          cp built/index.html assets/VehBusLens_v2.5_demo.html
+          cp built/mdf.html assets/VehBusLens_v2.5_mdf_demo.html
+          zip -qr assets/VehBusLens-v2.5-SampleData.zip testdata/mdf testdata/markers testdata/trim testdata/graph testdata/workspace/many_work.json testdata/ethernet/eth.arxml testdata/ethernet/eth.asc testdata/ethernet/eth.blf
+          (cd built && zip -q ../assets/VehBusLens-v2.5-SampleData.zip drive.asc)
+          ls -la assets
+          (cd assets && sha256sum *) | tee SHA256SUMS.txt
+      - name: Create the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          R=$GITHUB_REPOSITORY
+          gh api "repos/$R/releases/tags/v2.4" --jq '.assets[] | "\(.name) \(.digest)"' | sort > v24-before.txt
+          gh api "repos/$R/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[] | "\(.name)\t\(.conclusion)"' > jobs.txt
+          cat jobs.txt
+          sed "s#](\.\./#](https://github.com/$R/blob/$GITHUB_SHA/#g" docs/v2.5.md > notes.md
+          {
+            echo
+            echo '## Downloads / ダウンロード'
+            echo
+            echo '| File | |'
+            echo '| --- | --- |'
+            echo '| `VehBusLens-v2.5-Windows-x64.zip` | Windows x64. Extract and run `VehBusLens/VehBusLens.exe` (no Python needed) / 展開して `VehBusLens.exe` を起動 |'
+            echo '| `VehBusLens-v2.5-macOS.zip` | macOS. Extract and open `VehBusLens.app` (needs uv; not signed by Apple, see DESKTOP.md) / 展開して `VehBusLens.app` を開く |'
+            echo '| `VehBusLens_v2.5.html` | Web, one file, offline (Chrome / Edge) / ブラウザ版 |'
+            echo '| `VehBusLens-v2.5-SampleData.zip` | Sample logs, DBC/ARXML, MDF (`testdata/mdf`), markers, workspaces / サンプルデータ |'
+            echo '| `VehBusLens_v2.5_demo.html`, `VehBusLens_v2.5_mdf_demo.html` | Offline demos with an embedded CAN log / MDF file / デモ |'
+            echo
+            echo '## Build / ビルド元'
+            echo
+            echo "Built from commit [\`${GITHUB_SHA::7}\`](https://github.com/$R/commit/$GITHUB_SHA) in [run $GITHUB_RUN_ID](https://github.com/$R/actions/runs/$GITHUB_RUN_ID). Desktop checks in this run (\`desktop_smoke.py\`, including MDF 4 and MDF 3):"
+            echo
+            awk -F'\t' '$1 ~ /windows|mac \(/ {print "- " $1 ": " $2}' jobs.txt
+            echo
+            echo 'SHA-256:'
+            echo
+            echo '```'
+            cat SHA256SUMS.txt
+            echo '```'
+          } >> notes.md
+          gh release create v2.5 -R "$R" --target "$GITHUB_SHA" --title 'VehBusLens v2.5 — ETAS INCA MDF 3 / MDF 4 measurement data' --notes-file notes.md --latest assets/*
+          test "$(gh api "repos/$R/git/ref/tags/v2.5" --jq .object.sha)" = "$GITHUB_SHA" || { echo '::error::tag v2.5 is not at this commit'; exit 1; }
+          gh api "repos/$R/releases/tags/v2.4" --jq '.assets[] | "\(.name) \(.digest)"' | sort > v24-after.txt
+          cmp v24-before.txt v24-after.txt || { echo '::error::the v2.4 release changed'; exit 1; }
+          gh api "repos/$R/releases/tags/v2.5" --jq '.assets[] | "\(.name) \(.size) \(.digest)"'
+      - name: Download without signing in
+        run: |
+          set -eu
+          sleep 10
+          for n in VehBusLens_v2.5.html VehBusLens-v2.5-Windows-x64.zip VehBusLens-v2.5-macOS.zip VehBusLens-v2.5-SampleData.zip VehBusLens_v2.5_demo.html VehBusLens_v2.5_mdf_demo.html; do
+            code=$(curl -s -o "dl-$n" -w '%{http_code}' -L "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.5/$n")
+            echo "$n: HTTP $code"; test "$code" = 200
+            cmp "dl-$n" "assets/$n"
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' -L "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/VehBusLens_v2.5.html")
+          echo "latest: HTTP $code"; test "$code" = 200
